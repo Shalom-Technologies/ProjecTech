@@ -1,0 +1,4 @@
+name = "sitebuilder-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+# D1, R2 and KV bindings are added in Phase 2.
