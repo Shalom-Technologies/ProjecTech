@@ -1,0 +1,9 @@
+{
+  "name": "@sitebuilder/renderer",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js", "./site.css": "./src/site.css" },
+  "dependencies": { "@sitebuilder/schema": "*" },
+  "peerDependencies": { "react": ">=19" }
+}

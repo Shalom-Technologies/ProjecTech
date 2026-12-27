@@ -82,7 +82,7 @@ export default function SiteDetails() {
       <main className="dash-main">
         <Link to="/dashboard" className="back"><ArrowLeft size={16} /> My sites</Link>
         <h1>{site.name}</h1>
-        <p className="dash-sub">The editor arrives soon. For now you can manage the basics and upload images.</p>
+        <p className="dash-sub"><Link to={`/sites/${id}/edit`} className="btn btn-primary">Open the editor</Link></p>
         {error && <p role="alert" className="alert alert-error">{error}</p>}
         {notice && <p className="alert alert-info">{notice}</p>}
 

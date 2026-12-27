@@ -1,0 +1,45 @@
+/* Styles for a rendered site. Everything is scoped under .sv so it never leaks into the editor. */
+.sv { background: var(--sv-bg); color: var(--sv-text); font-family: var(--sv-font-body); line-height: 1.6; font-size: 17px; min-height: 100%; container-type: inline-size; }
+.sv *, .sv *::before, .sv *::after { box-sizing: border-box; }
+.sv h1, .sv h2, .sv h3 { font-family: var(--sv-font-heading); line-height: 1.15; margin: 0; }
+.sv h1 { font-size: clamp(34px, 7cqw, 56px); }
+.sv h2 { font-size: clamp(28px, 5cqw, 40px); }
+.sv h3 { font-size: 22px; }
+.sv p { margin: 0; white-space: pre-wrap; }
+.sv-section { position: relative; }
+.sv-section > .sv-grid { max-width: 1040px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.sv-pad-s { padding-top: 20px; padding-bottom: 20px; }
+.sv-pad-m { padding-top: 44px; padding-bottom: 44px; }
+.sv-pad-l { padding-top: 72px; padding-bottom: 72px; }
+.sv-pad-xl { padding-top: 112px; padding-bottom: 112px; }
+.sv-align-left { text-align: left; }
+.sv-align-center { text-align: center; }
+.sv-align-right { text-align: right; }
+.sv-grid { display: grid; gap: 20px; grid-template-columns: 1fr; align-items: start; }
+@container (min-width: 640px) {
+  .sv-cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .sv-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .sv-cols-4 { grid-template-columns: repeat(4, 1fr); }
+}
+.sv-block { position: relative; min-width: 0; }
+.sv-image { display: block; width: 100%; height: auto; }
+.sv-rounded { border-radius: 12px; }
+.sv-image-empty { display: grid; place-items: center; aspect-ratio: 4 / 3; background: rgba(127, 127, 127, .15); color: rgba(127, 127, 127, .9); font-size: 14px; border: 2px dashed rgba(127, 127, 127, .4); }
+.sv-button { display: inline-block; padding: 12px 26px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 2px solid var(--sv-primary); }
+.sv-button-solid { background: var(--sv-primary); color: #fff; }
+.sv-button-outline { background: transparent; color: var(--sv-primary); }
+.sv-card { padding: 24px; border-radius: 14px; background: rgba(127, 127, 127, .09); display: grid; gap: 8px; }
+.sv-divider { border: none; border-top: 1px solid rgba(127, 127, 127, .35); margin: 8px 0; width: 100%; }
+
+/* Editing */
+.sv-edit [contenteditable] { outline: none; cursor: text; min-width: 1ch; }
+.sv-edit [contenteditable]:empty::before { content: attr(data-placeholder); opacity: .4; }
+.sv-edit .sv-button [contenteditable] { cursor: text; }
+.sv-edit .sv-section, .sv-edit .sv-block { cursor: pointer; }
+.sv-edit .sv-section:hover { box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .35); }
+.sv-edit .sv-block:hover { box-shadow: 0 0 0 1px rgba(37, 99, 235, .45); }
+.sv-edit .sv-selected, .sv-edit .sv-selected:hover { box-shadow: 0 0 0 2px #2563eb; z-index: 1; }
+.sv-edit .sv-section.sv-selected { box-shadow: inset 0 0 0 2px #2563eb; }
+.sv-tag { position: absolute; top: -22px; left: 0; background: #2563eb; color: #fff; font: 600 11px/1 system-ui, sans-serif; padding: 5px 8px; border-radius: 6px 6px 0 0; z-index: 3; pointer-events: none; white-space: nowrap; }
+.sv-section > .sv-tag { top: 0; left: 0; border-radius: 0 0 6px 0; }
+.sv-empty { padding: 80px 24px; text-align: center; color: rgba(127, 127, 127, .9); font: 15px system-ui, sans-serif; }

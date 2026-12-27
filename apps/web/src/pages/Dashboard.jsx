@@ -95,11 +95,12 @@ export default function Dashboard() {
         <div className="dash-grid">
           {data?.sites.map((s) => (
             <div className="dash-card" key={s.id}>
-              <Link to={`/sites/${s.id}`} className="dash-card-main">
+              <Link to={`/sites/${s.id}/edit`} className="dash-card-main">
                 <h3>{s.name}</h3>
                 <small>{s.subdomain}.projectech.dev</small>
                 <small>Edited {timeAgo(s.updatedAt)}</small>
               </Link>
+              <Link to={`/sites/${s.id}`} className="dash-card-settings">Settings and images</Link>
               <button className="icon-btn" aria-label={`Delete ${s.name}`} onClick={() => remove(s)}><Trash2 size={16} /></button>
             </div>
           ))}

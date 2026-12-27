@@ -87,6 +87,20 @@ describe('sites', () => {
   })
 })
 
+describe('plan page limit', () => {
+  it('refuses more pages than the plan allows', async () => {
+    const cookie = await t.signup('pages@example.com')
+    const site = (await json(await t.call('/api/sites', { cookie, body: { name: 'Pages' } }))).site
+    const full = (await json(await t.call(`/api/sites/${site.id}`, { method: 'GET', cookie })))
+    expect(full.limits.pages).toBe(1)
+    const content = full.site.content
+    content.pages.push({ id: 'p2', title: 'About', slug: 'about', seo: { description: '' }, sections: [] })
+    const res = await t.call(`/api/sites/${site.id}`, { method: 'PUT', cookie, body: { content, baseVersion: 1 } })
+    expect(res.status).toBe(403)
+    expect((await json(res)).code).toBe('page_limit')
+  })
+})
+
 describe('versions', () => {
   it('snapshots on save, then restores an older version and keeps the replaced one', async () => {
     const cookie = await t.signup('versions@example.com')

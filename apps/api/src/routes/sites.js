@@ -73,7 +73,7 @@ sites.post('/', async (c) => {
 sites.get('/:id', async (c) => {
   const row = await ownedSite(c)
   if (!row) return notFound(c)
-  return c.json({ site: { ...summary(row), content: JSON.parse(row.content) } })
+  return c.json({ site: { ...summary(row), content: JSON.parse(row.content) }, limits: planFor(c.get('user')) })
 })
 
 // Saves the site content. `baseVersion` must match the stored version, so two open tabs cannot
@@ -86,6 +86,10 @@ sites.put('/:id', async (c) => {
   const text = JSON.stringify(data.content)
   if (new TextEncoder().encode(text).length > MAX_CONTENT_BYTES) {
     return c.json({ error: 'This site is too large to save', code: 'too_large' }, 413)
+  }
+  const limits = planFor(c.get('user'))
+  if (data.content.pages.length > limits.pages) {
+    return c.json({ error: `Your ${c.get('user').plan} plan allows ${limits.pages} page${limits.pages === 1 ? '' : 's'} per site. Upgrade to add more.`, code: 'page_limit' }, 403)
   }
   const t = now()
   const snapshot = t - row.last_snapshot_at >= SNAPSHOT_INTERVAL

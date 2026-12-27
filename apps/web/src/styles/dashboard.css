@@ -50,3 +50,4 @@
 
 .dash-plus:hover { background: var(--primary); color: #fff; transform: scale(1.06); }
 .dash-plus:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
+.dash-card-settings { display: block; padding: 0 20px 16px; font-size: 13px; }
