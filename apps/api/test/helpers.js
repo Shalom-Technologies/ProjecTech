@@ -15,13 +15,13 @@ export async function setup() {
   const ctx = { waitUntil: (p) => pending.push(p), passThroughOnException() {} }
   let n = 0
   // Each call gets a distinct IP so rate limits from one test never leak into another.
-  function call(path, { method = 'POST', body, cookie, raw, type, ip } = {}) {
+  function call(path, { method = 'POST', body, cookie, raw, type, ip, host = 'localhost:8787' } = {}) {
     const headers = { 'cf-connecting-ip': ip || `10.0.0.${++n}` }
     if (raw !== undefined) headers['content-type'] = type
     else if (body !== undefined || method !== 'GET') headers['content-type'] = 'application/json'
     if (cookie) headers.cookie = cookie
     return app.fetch(
-      new Request(`http://localhost:8787${path}`, { method, headers, body: raw !== undefined ? raw : body !== undefined ? JSON.stringify(body) : undefined }),
+      new Request(`http://${host}${path}`, { method, headers, body: raw !== undefined ? raw : body !== undefined ? JSON.stringify(body) : undefined }),
       proxy.env,
       ctx,
     )

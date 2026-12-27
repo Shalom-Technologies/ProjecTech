@@ -4,6 +4,7 @@ import auth from './routes/auth.js'
 import sites from './routes/sites.js'
 import media from './routes/media.js'
 import ai from './routes/ai.js'
+import { subdomainOf, serveSite } from './lib/serve.js'
 
 const app = new Hono()
 
@@ -59,4 +60,14 @@ app.get('/api/infra-check', async (c) => {
   return c.json(result)
 })
 
-export default app
+// Visitors to name.projectech.dev get the published site; everything else is the app and its API.
+export default {
+  async fetch(request, env, ctx) {
+    const sub = subdomainOf(request.url, env)
+    if (sub) {
+      const res = await serveSite(request, env, sub)
+      if (res) return res
+    }
+    return app.fetch(request, env, ctx)
+  },
+}

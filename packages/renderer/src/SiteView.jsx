@@ -19,14 +19,22 @@ export default function SiteView({ site, pageId, edit }) {
     '--sv-font-heading': fontStack(fonts.heading),
     '--sv-font-body': fontStack(fonts.body),
   }
+  // Each section can be linked to as #anchor. Its own anchor if set, else its type; duplicates are skipped.
+  const seen = new Set()
+  const anchors = page.sections.map((s) => {
+    const a = s.props?.anchor || s.type
+    if (!/^[a-z0-9-]{1,40}$/.test(a) || seen.has(a)) return undefined
+    seen.add(a)
+    return a
+  })
   return (
     <div
       className={`sv ${edit ? 'sv-edit' : ''}`}
       style={vars}
       onClick={edit ? () => edit.onSelect({ kind: 'page', id: page.id }) : undefined}
     >
-      {page.sections.map((section) => (
-        <Section key={section.id} section={section} edit={edit} />
+      {page.sections.map((section, i) => (
+        <Section key={section.id} section={section} edit={edit} anchor={anchors[i]} />
       ))}
       {edit && page.sections.length === 0 && (
         <div className="sv-empty">This page is empty. Add a section from the left panel.</div>
@@ -55,7 +63,7 @@ function Resizer({ height, onChange }) {
 
 const isSel = (edit, kind, id) => edit?.selected?.kind === kind && edit.selected.id === id
 
-function Section({ section, edit }) {
+function Section({ section, edit, anchor }) {
   const p = { ...sectionDefaults, ...section.props }
   const selected = isSel(edit, 'section', section.id)
   const style = {}
@@ -78,6 +86,7 @@ function Section({ section, edit }) {
       data-bg={p.background === 'primary' ? 'primary' : undefined}
       className={`sv-section sv-pad-${p.paddingY} sv-align-${p.align} ${p.width === 'narrow' ? 'sv-narrow' : ''} ${selected ? 'sv-selected' : ''}`}
       style={style}
+      id={anchor}
       data-sv-id={section.id}
       onClick={edit ? (e) => { e.stopPropagation(); edit.onSelect({ kind: 'section', id: section.id }) } : undefined}
     >

@@ -105,9 +105,11 @@ export const sectionPropsSchema = z.object({
   // split puts all blocks but the last beside the last one when it is an image or video (splitReverse swaps the sides)
   layout: z.enum(['stack', 'split', 'splitReverse']).default('stack'),
   width: z.enum(['normal', 'narrow']).default('normal'),
+  // the part after # in a link that jumps to this section, e.g. "menu" for #menu. Empty = the section's type.
+  anchor: z.string().regex(/^[a-z0-9-]{0,40}$/).default(''),
 })
 
-const sectionDefaults = { background: '', color: '', backgroundImage: '', overlay: 0, paddingY: 'l', align: 'left', columns: 1, layout: 'stack', width: 'normal' }
+const sectionDefaults = { background: '', color: '', backgroundImage: '', overlay: 0, paddingY: 'l', align: 'left', columns: 1, layout: 'stack', width: 'normal', anchor: '' }
 
 const B = (type, props) => ({ type, props })
 

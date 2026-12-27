@@ -68,6 +68,17 @@ export default function SiteDetails() {
     }
   }
 
+  const unpublish = async () => {
+    if (!window.confirm('Take this site offline? Visitors will see a "page not found" message until you publish again.')) return
+    try {
+      await api(`/sites/${id}/unpublish`, { method: 'POST' })
+      setNotice('Your site is offline.')
+      load()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   const removeSite = async () => {
     if (!window.confirm(`Delete "${site.name}" and all its images? This cannot be undone.`)) return
     await api(`/sites/${id}`, { method: 'DELETE' })
@@ -85,6 +96,18 @@ export default function SiteDetails() {
         <p className="dash-sub"><Link to={`/sites/${id}/edit`} className="btn btn-primary">Open the editor</Link></p>
         {error && <p role="alert" className="alert alert-error">{error}</p>}
         {notice && <p className="alert alert-info">{notice}</p>}
+
+        <section className="panel">
+          <h3>Publishing</h3>
+          {site.published ? (
+            <>
+              <p>Your site is live at <a href={site.url} target="_blank" rel="noreferrer">{site.url.replace(/^https?:\/\//, '')}</a>.</p>
+              <button className="btn" type="button" onClick={unpublish}>Take it offline</button>
+            </>
+          ) : (
+            <p>Your site is not online yet. Open the editor and press Publish.</p>
+          )}
+        </section>
 
         <form className="panel" onSubmit={save}>
           <h3>Details</h3>

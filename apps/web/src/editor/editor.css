@@ -87,3 +87,5 @@
 .ask-ai small { line-height: 1.4; }
 .ask-err { color: var(--danger); }
 .ask-done { color: var(--primary); }
+
+.ed-live { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }

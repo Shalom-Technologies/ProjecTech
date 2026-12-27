@@ -85,6 +85,8 @@ function SectionProps({ section, actions, media, onUpload, uploading, siteId, pa
         options={[['stack', 'Stacked'], ['split', 'Text left, image or video right'], ['splitReverse', 'Image or video left, text right']]} />
       {(p.layout === 'split' || p.layout === 'splitReverse') && <p className="muted">The last block in the section goes beside the others. Put an image or video last.</p>}
       <SelectField label="Width" value={p.width || 'normal'} onChange={(v) => set({ width: v })} options={[['normal', 'Normal'], ['narrow', 'Narrow (good for a big statement)']]} />
+      <TextField label="Link name (a menu link to #name jumps here)" value={p.anchor || ''} max={40} placeholder={section.type}
+        onChange={(v) => set({ anchor: v.toLowerCase().replace(/[^a-z0-9-]/g, '') })} />
       <SelectField label="Spacing" value={p.paddingY || 'l'} onChange={(v) => set({ paddingY: v })}
         options={[['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']]} />
       <SelectField label="Columns" value={String(p.columns || 1)} onChange={(v) => set({ columns: Number(v) })}

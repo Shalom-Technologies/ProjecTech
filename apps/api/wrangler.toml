@@ -17,6 +17,7 @@ bucket_name = "projectech-media"
 
 [vars]
 APP_URL = "http://localhost:5173"
+SITES_DOMAIN = "projectech.dev"   # published sites live at <name>.<this>
 EMAIL_FROM = "ProjecTech <noreply@projectech.dev>"
 # Which Claude model does what. Change these to switch models; nothing else needs touching.
 AI_MODEL_GENERATE = "claude-haiku-5-5"   # builds a whole site (chosen after a side-by-side test)

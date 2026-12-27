@@ -5,6 +5,7 @@ import { requireUser } from './auth.js'
 import { hit } from '../lib/ratelimit.js'
 import { isValidSubdomain, uniqueSubdomain } from '../lib/slug.js'
 import { sniffImage } from '../lib/images.js'
+import { publishSite, unpublishSite, publicOrigin } from '../lib/publish.js'
 import { run, AiError, generateSystem, generateUser, GENERATE_MAX_TOKENS } from '../lib/ai.js'
 import { planFor, MAX_CONTENT_BYTES, SNAPSHOT_INTERVAL, MAX_VERSIONS, UPLOADS_PER_HOUR } from '../limits.js'
 
@@ -14,7 +15,11 @@ sites.use('*', requireUser)
 const now = () => Math.floor(Date.now() / 1000)
 const nameField = z.string().trim().min(1, 'Give your site a name').max(60)
 
-const summary = (r) => ({ id: r.id, name: r.name, subdomain: r.subdomain, version: r.version, createdAt: r.created_at, updatedAt: r.updated_at })
+const summary = (r, c) => ({
+  id: r.id, name: r.name, subdomain: r.subdomain, version: r.version, createdAt: r.created_at, updatedAt: r.updated_at,
+  published: !!r.published_at, publishedAt: r.published_at || null, publishedVersion: r.published_version || null,
+  url: r.published_at ? publicOrigin(c.env, c.req.url, r.subdomain) : null,
+})
 
 async function usage(c, user) {
   const [s, m] = await Promise.all([
@@ -46,8 +51,8 @@ async function json(c, schema) {
 
 sites.get('/', async (c) => {
   const user = c.get('user')
-  const { results } = await c.env.DB.prepare('SELECT id, name, subdomain, version, created_at, updated_at FROM sites WHERE user_id = ? ORDER BY updated_at DESC').bind(user.id).all()
-  return c.json({ sites: results.map(summary), usage: await usage(c, user) })
+  const { results } = await c.env.DB.prepare('SELECT id, name, subdomain, version, created_at, updated_at, published_at, published_version FROM sites WHERE user_id = ? ORDER BY updated_at DESC').bind(user.id).all()
+  return c.json({ sites: results.map((r) => summary(r, c)), usage: await usage(c, user) })
 })
 
 sites.post('/', async (c) => {
@@ -94,7 +99,7 @@ sites.post('/', async (c) => {
 sites.get('/:id', async (c) => {
   const row = await ownedSite(c)
   if (!row) return notFound(c)
-  return c.json({ site: { ...summary(row), content: JSON.parse(row.content) }, limits: planFor(c.get('user')) })
+  return c.json({ site: { ...summary(row, c), content: JSON.parse(row.content) }, limits: planFor(c.get('user')) })
 })
 
 // Saves the site content. `baseVersion` must match the stored version, so two open tabs cannot
@@ -152,7 +157,38 @@ sites.patch('/:id', async (c) => {
   } catch {
     return c.json({ error: 'That address is already taken' }, 409)
   }
-  return c.json({ site: { ...summary(row), name, subdomain } })
+  // A published site moves to its new address: render it again so its links and previews are right.
+  if (row.published_at && subdomain !== row.subdomain) {
+    try { await publishSite(c.env, { ...row, subdomain }, publicOrigin(c.env, c.req.url, subdomain)) } catch (e) { console.error('[publish] re-render failed', e.message) }
+  }
+  const fresh = await ownedSite(c)
+  return c.json({ site: { ...summary(fresh, c), name, subdomain } })
+})
+
+// ---- Publishing ----
+sites.post('/:id/publish', async (c) => {
+  const user = c.get('user')
+  const row = await ownedSite(c)
+  if (!row) return notFound(c)
+  if (!user.email_verified) {
+    return c.json({ error: 'Please verify your email address before publishing. We sent you a link when you signed up.', code: 'email_unverified' }, 403)
+  }
+  if (!(await hit(c.env, `publish:${user.id}`, 30, 3600))) {
+    return c.json({ error: 'You have published a lot in a short time. Please wait a little and try again.' }, 429)
+  }
+  try {
+    const out = await publishSite(c.env, row, publicOrigin(c.env, c.req.url, row.subdomain))
+    return c.json({ ...out, url: publicOrigin(c.env, c.req.url, row.subdomain) })
+  } catch (e) {
+    return c.json({ error: e.message, code: 'publish_failed' }, 422)
+  }
+})
+
+sites.post('/:id/unpublish', async (c) => {
+  const row = await ownedSite(c)
+  if (!row) return notFound(c)
+  await unpublishSite(c.env, row.id)
+  return c.json({ ok: true })
 })
 
 sites.delete('/:id', async (c) => {

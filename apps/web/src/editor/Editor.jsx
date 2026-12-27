@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DndContext, DragOverlay, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core'
-import { ArrowLeft, Moon, Sun, Undo2, Redo2, Monitor, Tablet, Smartphone } from 'lucide-react'
+import { ArrowLeft, Moon, Sun, Undo2, Redo2, Monitor, Tablet, Smartphone, ExternalLink } from 'lucide-react'
 import { SiteView } from '@sitebuilder/renderer'
 import '@sitebuilder/renderer/site.css'
 import { api, uploadImage } from '../api.js'
@@ -40,6 +40,9 @@ function EditorInner({ siteId, site, limits }) {
   const [uploading, setUploading] = useState(false)
   const [device, setDevice] = useState('desktop')
   const [theme, setTheme] = useState(() => localStorage.getItem('editor-theme') || 'light')
+  const [savedVersion, setSavedVersion] = useState(site.version)
+  const [pub, setPub] = useState({ published: site.published, version: site.publishedVersion, url: site.url })
+  const [publishing, setPublishing] = useState(false)
   const [drag, setDrag] = useState(null) // { label }
   const [drop, setDrop] = useState(null) // current drop target
   const canvasRef = useRef(null)
@@ -67,6 +70,7 @@ function EditorInner({ siteId, site, limits }) {
     try {
       const res = await api(`/sites/${siteId}`, { method: 'PUT', body: { content: snapshot, baseVersion: L.version }, keepalive })
       L.version = res.version
+      setSavedVersion(res.version)
       L.saved = snapshot
       L.fails = 0
       actions.markSaved(snapshot)
@@ -95,6 +99,31 @@ function EditorInner({ siteId, site, limits }) {
   }, [siteId, actions])
   const saveRef = useRef(saveNow)
   saveRef.current = saveNow
+
+  // Saves anything unsaved, then puts the saved version online.
+  const publish = async () => {
+    setPublishing(true)
+    setError('')
+    const L = live.current
+    for (let i = 0; i < 40 && (L.content !== L.saved || L.saving) && !L.stopped; i++) {
+      if (L.saving) await new Promise((r) => setTimeout(r, 250))
+      else { L.fails = 0; await saveRef.current() }
+    }
+    if (L.stopped || L.content !== L.saved) {
+      setError('Your latest changes could not be saved, so nothing was published.')
+      setPublishing(false)
+      return
+    }
+    try {
+      const r = await api(`/sites/${siteId}/publish`, { method: 'POST' })
+      setPub({ published: true, version: r.publishedVersion, url: r.url })
+      setStatus('Published')
+    } catch (e) {
+      setError(e.message)
+    }
+    setPublishing(false)
+  }
+  const behind = pub.published && pub.version !== savedVersion
 
   // Autosave: a few seconds after the last change, and at least every 15 seconds while editing.
   useEffect(() => {
@@ -230,7 +259,11 @@ function EditorInner({ siteId, site, limits }) {
         <button className="btn btn-sm" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Switch editor theme">
           {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
         </button>
-        <button className="btn btn-primary btn-sm" disabled={!dirty} onClick={() => { live.current.fails = 0; saveNow() }}>Save now</button>
+        <button className="btn btn-sm" disabled={!dirty} onClick={() => { live.current.fails = 0; saveNow() }}>Save now</button>
+        {pub.published && <a className="btn btn-sm ed-live" href={pub.url} target="_blank" rel="noreferrer" title="Open your live site">View site <ExternalLink size={13} /></a>}
+        <button className="btn btn-primary btn-sm" disabled={publishing || (pub.published && !behind && !dirty)} onClick={publish}>
+          {publishing ? 'Publishing...' : !pub.published ? 'Publish' : behind || dirty ? 'Publish changes' : 'Published'}
+        </button>
       </header>
       <div>
         {conflict && (
