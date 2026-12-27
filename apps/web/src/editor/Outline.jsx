@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { ArrowUp, ArrowDown, Copy, Trash2, Plus, FileText } from 'lucide-react'
 import { blockTypes, sectionPresets } from '@sitebuilder/schema'
 import { LibraryItem } from './DragHandle.jsx'
@@ -60,7 +61,16 @@ export default function Outline({ editor, limits }) {
 
       <details className="ol-add" open>
         <summary><Plus size={14} /> Add section</summary>
-        <div>{Object.entries(sectionPresets).map(([type, p]) => <LibraryItem key={type} kind="section" type={type} label={p.label} onAdd={() => actions.addSection(type)} />)}</div>
+        <div>
+          {[...new Set(Object.values(sectionPresets).map((p) => p.group))].map((group) => (
+            <Fragment key={group}>
+              <span className="ol-group">{group}</span>
+              {Object.entries(sectionPresets).filter(([, p]) => p.group === group).map(([type, p]) => (
+                <LibraryItem key={type} kind="section" type={type} label={p.label} onAdd={() => actions.addSection(type)} />
+              ))}
+            </Fragment>
+          ))}
+        </div>
         <small className="muted">Click to add, or drag onto the page.</small>
       </details>
       <details className="ol-add" open>

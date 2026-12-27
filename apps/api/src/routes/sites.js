@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { siteSchema, createBlankSite } from '@sitebuilder/schema'
+import { siteSchema, createBlankSite, createSiteFromTemplate, templates } from '@sitebuilder/schema'
 import { requireUser } from './auth.js'
 import { hit } from '../lib/ratelimit.js'
 import { isValidSubdomain, uniqueSubdomain } from '../lib/slug.js'
@@ -51,14 +51,14 @@ sites.get('/', async (c) => {
 
 sites.post('/', async (c) => {
   const user = c.get('user')
-  const { data, error } = await json(c, z.object({ name: nameField }))
+  const { data, error } = await json(c, z.object({ name: nameField, templateId: z.enum(['blank', ...Object.keys(templates)]).default('blank') }))
   if (error) return error
   const u = await usage(c, user)
   if (u.sites >= u.limits.sites) {
     return c.json({ error: `Your ${user.plan} plan allows ${u.limits.sites} site${u.limits.sites === 1 ? '' : 's'}. Upgrade to add more.`, code: 'site_limit' }, 403)
   }
   const id = crypto.randomUUID()
-  const content = JSON.stringify(createBlankSite(data.name))
+  const content = JSON.stringify(data.templateId === 'blank' ? createBlankSite(data.name) : createSiteFromTemplate(data.templateId, data.name))
   const subdomain = await uniqueSubdomain(c.env.DB, data.name)
   const t = now()
   try {

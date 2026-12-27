@@ -64,3 +64,17 @@
 .lib-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 6px; font: 500 12px var(--font-body); color: var(--text); cursor: grab; touch-action: none; }
 .lib-item:hover { border-color: var(--primary); }
 .ed-bar .seg { margin-top: 0; }
+
+/* List editors and theme presets */
+.rows { display: grid; gap: 8px; margin-top: 6px; }
+.row { display: flex; align-items: flex-start; gap: 6px; }
+.row .input { margin-top: 0; }
+.rec-fields { flex: 1; display: grid; gap: 6px; }
+.row-x { flex: none; width: 26px; height: 26px; border: none; border-radius: 6px; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.row-x:hover { background: var(--surface2); color: var(--danger); }
+.themes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+.theme-btn { display: grid; gap: 6px; text-align: left; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: 500 12px var(--font-body); cursor: pointer; }
+.theme-btn:hover { border-color: var(--primary); }
+.theme-btn .dots { display: flex; }
+.theme-btn .dots i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--surface); margin-right: -6px; }
+.ol-group { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }

@@ -1,14 +1,15 @@
 import { useRef } from 'react'
 import { Upload } from 'lucide-react'
-import { blockTypes } from '@sitebuilder/schema'
-import { Field, TextField, AreaField, SelectField, ColorField, AlignField } from './fields.jsx'
+import { blockTypes, themePresets, FONTS, SOCIAL_KINDS, parseYouTubeId } from '@sitebuilder/schema'
+import { Field, TextField, AreaField, SelectField, ColorField, AlignField, StringList, RecordList } from './fields.jsx'
 
-const FONTS = ['Roboto', 'Kalam', 'Georgia', 'Arial', 'Trebuchet MS', 'Verdana', 'Courier New'].map((f) => [f, f])
+const FONT_OPTIONS = FONTS.map((f) => [f.name, `${f.name} (${f.kind})`])
+const SOCIAL_OPTIONS = SOCIAL_KINDS.map((k) => [k, k === 'x' ? 'X' : k[0].toUpperCase() + k.slice(1)])
 
-function ImagePicker({ value, media, onPick, onUpload, uploading }) {
+function ImagePicker({ label = 'Image', value, media, onPick, onUpload, uploading }) {
   const ref = useRef(null)
   return (
-    <Field label="Image">
+    <Field label={label}>
       <div className="pick-grid">
         {media.map((m) => (
           <button key={m.id} type="button" className={m.url === value ? 'on' : ''} onClick={() => onPick(m.url)} title={m.filename}>
@@ -27,6 +28,7 @@ function ImagePicker({ value, media, onPick, onUpload, uploading }) {
 
 function SiteSettings({ content, page, actions }) {
   const isHome = content.pages[0].id === page.id
+  const active = Object.entries(themePresets).find(([, t]) => JSON.stringify(t.colors) === JSON.stringify(content.theme.colors) && JSON.stringify(t.fonts) === JSON.stringify(content.theme.fonts))?.[0]
   return (
     <>
       <h4>Page</h4>
@@ -36,26 +38,47 @@ function SiteSettings({ content, page, actions }) {
           onChange={(v) => actions.setPage(page.id, { slug: v.toLowerCase().replace(/[^a-z0-9-]/g, '') })} />
       )}
       <AreaField label="Search description" value={page.seo.description} max={300} onChange={(v) => actions.setSeo(page.id, v)} />
-      <h4>Colours</h4>
+      <h4>Look and feel</h4>
+      <div className="themes" role="group" aria-label="Themes">
+        {Object.entries(themePresets).map(([id, t]) => (
+          <button key={id} type="button" className="theme-btn" style={id === active ? { borderColor: 'var(--primary)', boxShadow: '0 0 0 1px var(--primary)' } : undefined} onClick={() => actions.applyTheme(t)}>
+            <span className="dots">{[t.colors.primary, t.colors.background, t.colors.text].map((c) => <i key={c} style={{ background: c }} />)}</span>
+            {t.label}
+          </button>
+        ))}
+      </div>
       <ColorField label="Main colour" allowEmpty={false} value={content.theme.colors.primary} onChange={(v) => actions.setTheme(['colors', 'primary'], v)} />
       <ColorField label="Background" allowEmpty={false} value={content.theme.colors.background} onChange={(v) => actions.setTheme(['colors', 'background'], v)} />
       <ColorField label="Text" allowEmpty={false} value={content.theme.colors.text} onChange={(v) => actions.setTheme(['colors', 'text'], v)} />
-      <h4>Fonts</h4>
-      <SelectField label="Headings" value={content.theme.fonts.heading} options={FONTS} onChange={(v) => actions.setTheme(['fonts', 'heading'], v)} />
-      <SelectField label="Body text" value={content.theme.fonts.body} options={FONTS} onChange={(v) => actions.setTheme(['fonts', 'body'], v)} />
+      <SelectField label="Heading font" value={content.theme.fonts.heading} options={FONT_OPTIONS} onChange={(v) => actions.setTheme(['fonts', 'heading'], v)} />
+      <SelectField label="Body font" value={content.theme.fonts.body} options={FONT_OPTIONS} onChange={(v) => actions.setTheme(['fonts', 'body'], v)} />
     </>
   )
 }
 
-function SectionProps({ section, actions }) {
+function SectionProps({ section, actions, media, onUpload, uploading }) {
   const sel = { kind: 'section', id: section.id }
   const p = section.props
   const set = (patch) => actions.setProps(sel, patch)
   return (
     <>
       <h4>Section</h4>
-      <ColorField label="Background" value={p.background || ''} onChange={(v) => set({ background: v })} />
+      <Field label="Background">
+        <div className="color-row">
+          <input type="color" value={p.background && p.background !== 'primary' ? p.background : '#ffffff'} onChange={(e) => set({ background: e.target.value })} aria-label="Background colour" />
+          <code>{p.background === 'primary' ? 'Main colour' : p.background || 'Theme default'}</code>
+          {p.background && <button type="button" className="link-btn" onClick={() => set({ background: '' })}>Reset</button>}
+        </div>
+        <div className="pick-actions"><button type="button" className="link-btn" onClick={() => set({ background: 'primary', color: '#ffffff' })}>Use the main colour</button></div>
+      </Field>
       <ColorField label="Text colour" value={p.color || ''} fallback="#111827" onChange={(v) => set({ color: v })} />
+      <ImagePicker label="Background photo" value={p.backgroundImage || ''} media={media} uploading={uploading} onUpload={onUpload}
+        onPick={(url) => set(url ? { backgroundImage: url, overlay: p.overlay || 40, color: p.color || '#ffffff' } : { backgroundImage: '', overlay: 0 })} />
+      {p.backgroundImage && (
+        <Field label={`Darken photo: ${p.overlay || 0}%`}>
+          <input type="range" min="0" max="80" step="5" value={p.overlay || 0} onChange={(e) => set({ overlay: Number(e.target.value) })} />
+        </Field>
+      )}
       <SelectField label="Spacing" value={p.paddingY || 'l'} onChange={(v) => set({ paddingY: v })}
         options={[['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']]} />
       <SelectField label="Columns" value={String(p.columns || 1)} onChange={(v) => set({ columns: Number(v) })}
@@ -108,6 +131,57 @@ function BlockProps({ block, actions, media, onUpload, uploading }) {
           {imagePicker('src')}
         </>
       )}
+      {block.type === 'navbar' && (
+        <>
+          <TextField label="Business name" value={p.brand} max={60} onChange={(v) => set({ brand: v })} />
+          <RecordList label="Menu links" items={p.links} max={8} addLabel="Add link" blank={{ label: 'Link', href: '#' }}
+            fields={[{ key: 'label', placeholder: 'Label' }, { key: 'href', placeholder: 'https://, #section or /page' }]} onChange={(links) => set({ links })} />
+          <TextField label="Button text (leave empty for none)" value={p.buttonText} max={40} onChange={(v) => set({ buttonText: v })} />
+          <TextField label="Button link" value={p.buttonHref} max={500} onChange={(v) => set({ buttonHref: v })} />
+        </>
+      )}
+      {block.type === 'list' && (
+        <>
+          <StringList label="Items" items={p.items} onChange={(items) => set({ items })} addLabel="Add item" />
+          <SelectField label="Style" value={p.style} onChange={(v) => set({ style: v })} options={[['checks', 'Ticks'], ['bullets', 'Dots']]} />
+        </>
+      )}
+      {block.type === 'quote' && (
+        <>
+          <AreaField label="Quote" rows={4} value={p.text} max={600} onChange={(v) => set({ text: v })} />
+          <TextField label="Who said it" value={p.author} max={80} onChange={(v) => set({ author: v })} />
+          <p className="muted">Only add quotes from real customers who agreed to it.</p>
+        </>
+      )}
+      {block.type === 'pricing' && (
+        <>
+          <TextField label="Name" value={p.name} max={60} onChange={(v) => set({ name: v })} />
+          <TextField label="Price" value={p.price} max={40} onChange={(v) => set({ price: v })} />
+          <TextField label="Per (optional, e.g. / month)" value={p.period} max={30} onChange={(v) => set({ period: v })} />
+          <StringList label="What is included" items={p.features} max={10} onChange={(features) => set({ features })} addLabel="Add line" />
+          <TextField label="Button text (empty for none)" value={p.buttonText} max={40} onChange={(v) => set({ buttonText: v })} />
+          <TextField label="Button link" value={p.href} max={500} onChange={(v) => set({ href: v })} />
+          <label className="pf-check"><input type="checkbox" checked={p.highlight} onChange={(e) => set({ highlight: e.target.checked })} /> Highlight this one</label>
+        </>
+      )}
+      {block.type === 'faq' && (
+        <RecordList label="Questions" items={p.items} max={12} addLabel="Add question" blank={{ q: '', a: '' }}
+          fields={[{ key: 'q', placeholder: 'Question' }, { key: 'a', placeholder: 'Answer', type: 'area' }]} onChange={(items) => set({ items })} />
+      )}
+      {block.type === 'video' && (
+        <>
+          <TextField label="YouTube link" value={p.videoId ? `https://youtu.be/${p.videoId}` : ''} placeholder="Paste a YouTube link" onChange={(v) => set({ videoId: parseYouTubeId(v) })} />
+          <p className="muted">{p.videoId ? 'Video found.' : 'Paste a link like https://youtu.be/... or https://www.youtube.com/watch?v=...'}</p>
+        </>
+      )}
+      {block.type === 'social' && (
+        <>
+          <RecordList label="Links" items={p.links} max={8} addLabel="Add link" blank={{ kind: 'instagram', url: 'https://' }}
+            fields={[{ key: 'kind', type: 'select', options: SOCIAL_OPTIONS }, { key: 'url', placeholder: 'https://, mailto: or tel:' }]} onChange={(links) => set({ links })} />
+          <p className="muted">WhatsApp: https://wa.me/254700000000. Email: mailto:you@example.com. Phone: tel:+254700000000.</p>
+          <AlignField value={p.align} onChange={(v) => set({ align: v })} />
+        </>
+      )}
       {block.type === 'spacer' && (
         <Field label={`Height: ${p.height}px`}>
           <input type="range" min="8" max="240" step="4" value={p.height} onChange={(e) => set({ height: Number(e.target.value) })} />
@@ -121,7 +195,7 @@ function BlockProps({ block, actions, media, onUpload, uploading }) {
 export default function Properties({ editor, media, onUpload, uploading }) {
   const { content, page, selected, selection, actions } = editor
   let body
-  if (selection?.kind === 'section' && selected?.section) body = <SectionProps section={selected.section} actions={actions} />
+  if (selection?.kind === 'section' && selected?.section) body = <SectionProps section={selected.section} actions={actions} media={media} onUpload={onUpload} uploading={uploading} />
   else if (selection?.kind === 'block' && selected?.block) body = <BlockProps block={selected.block} actions={actions} media={media} onUpload={onUpload} uploading={uploading} />
   else body = <SiteSettings content={content} page={page} actions={actions} />
   return <aside className="ed-panel r" aria-label="Properties">{body}</aside>

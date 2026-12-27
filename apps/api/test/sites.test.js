@@ -87,6 +87,28 @@ describe('sites', () => {
   })
 })
 
+describe('templates', () => {
+  it('creates a site from a template with the business name filled in', async () => {
+    const cookie = await t.signup('tpl@example.com')
+    const res = await t.call('/api/sites', { cookie, body: { name: 'Kahawa Corner', templateId: 'cafe' } })
+    expect(res.status).toBe(201)
+    const { site } = await json(res)
+    const full = (await json(await t.call(`/api/sites/${site.id}`, { method: 'GET', cookie }))).site
+    const text = JSON.stringify(full.content)
+    expect(text).toContain('Kahawa Corner')
+    expect(text).not.toContain('{{name}}')
+    expect(full.content.pages[0].sections.length).toBeGreaterThan(4)
+    // The saved site can be saved again unchanged (it passes the same validation).
+    const save = await t.call(`/api/sites/${site.id}`, { method: 'PUT', cookie, body: { content: full.content, baseVersion: full.version } })
+    expect(save.status).toBe(200)
+  })
+
+  it('rejects unknown templates', async () => {
+    const cookie = await t.signup('tpl2@example.com')
+    expect((await t.call('/api/sites', { cookie, body: { name: 'X', templateId: 'nope' } })).status).toBe(400)
+  })
+})
+
 describe('plan page limit', () => {
   it('refuses more pages than the plan allows', async () => {
     const cookie = await t.signup('pages@example.com')

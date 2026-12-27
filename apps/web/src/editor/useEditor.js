@@ -82,6 +82,7 @@ export function useEditor(initial) {
     },
     setPage: (id, patch) => update((c) => Object.assign(ops.findPage(c, id), patch), `page:${id}:${Object.keys(patch).join()}`),
     setSeo: (id, description) => update((c) => { ops.findPage(c, id).seo.description = description }, `seo:${id}`),
+    applyTheme: (t) => update((c) => { c.theme = { colors: { ...t.colors }, fonts: { ...t.fonts } } }, 'theme:preset'),
     setTheme: (path, value) => update((c) => { c.theme[path[0]][path[1]] = value }, `theme:${path.join('.')}`),
     canMove: (delta) => ops.canMove(content, selection, delta),
   }

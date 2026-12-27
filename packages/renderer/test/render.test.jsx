@@ -61,3 +61,61 @@ describe('SiteView', () => {
     expect(renderToStaticMarkup(<SiteView site={site} pageId={page(site)} />)).not.toContain('This page is empty')
   })
 })
+
+describe('new blocks and section options', () => {
+  const view = (site) => renderToStaticMarkup(<SiteView site={site} pageId={site.pages[0].id} />)
+
+  it('renders every template without errors, with its theme fonts', async () => {
+    const { templates, createSiteFromTemplate } = await import('@sitebuilder/schema')
+    for (const id of Object.keys(templates)) {
+      const site = createSiteFromTemplate(id, 'Test Business')
+      const html = view(site)
+      expect(html, id).toContain('Test Business')
+      expect(html, id).toContain(site.theme.fonts.heading.split(' ')[0])
+    }
+  })
+
+  it('only embeds YouTube, from a valid video id', () => {
+    const site = createBlankSite('V')
+    const sec = createSection('video')
+    sec.blocks[1].props.videoId = 'dQw4w9WgXcQ'
+    site.pages[0].sections = [sec]
+    const html = view(site)
+    expect(html).toContain('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+    sec.blocks[1].props.videoId = ''
+    expect(view(site)).not.toContain('<iframe')
+  })
+
+  it('cannot break out of a CSS background url', () => {
+    const site = createBlankSite('B')
+    const sec = createSection('heroPhoto')
+    sec.props.backgroundImage = 'https://example.com/a.jpg") ; background: red; x:url("'
+    site.pages[0].sections = [sec]
+    const html = view(site)
+    expect(html).not.toContain('; background: red')
+    expect(html).toContain('example.com/a.jpg')
+  })
+
+  it('uses the main colour for primary-filled sections and darkens photos', () => {
+    const site = createBlankSite('C')
+    const cta = createSection('cta')
+    const photo = createSection('heroPhoto')
+    photo.props.backgroundImage = 'https://example.com/a.jpg'
+    photo.props.overlay = 50
+    site.pages[0].sections = [cta, photo]
+    const html = view(site)
+    expect(html).toContain('var(--sv-primary)')
+    expect(html).toContain('rgba(0,0,0,0.5)')
+    expect(html).toContain('data-bg="primary"')
+  })
+
+  it('makes social and menu links safe', () => {
+    const site = createBlankSite('S')
+    const sec = createSection('navbar')
+    sec.blocks[0].props.links = [{ label: 'Bad', href: 'javascript:alert(1)' }]
+    const footer = createSection('footer')
+    footer.blocks[0].props.links = [{ kind: 'whatsapp', url: 'javascript:alert(1)' }]
+    site.pages[0].sections = [sec, footer]
+    expect(view(site)).not.toContain('javascript:')
+  })
+})

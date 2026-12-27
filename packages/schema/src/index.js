@@ -1,7 +1,11 @@
 import { z } from 'zod'
+import { FONT_NAMES } from './fonts.js'
 import { blockTypes, sectionPropsSchema, sectionDefaults, createSection } from './blocks.js'
 
 export * from './blocks.js'
+export * from './fonts.js'
+export * from './themes.js'
+export * from './templates.js'
 
 // Every element on a page is a block. Blocks live inside sections.
 // `props` is free-form per block type; typed per-type schemas arrive in Phase 8.
@@ -47,8 +51,8 @@ export const themeSchema = z.object({
     text: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   }),
   fonts: z.object({
-    heading: z.string().regex(/^[\w -]{1,60}$/),
-    body: z.string().regex(/^[\w -]{1,60}$/),
+    heading: z.enum(FONT_NAMES),
+    body: z.enum(FONT_NAMES),
   }),
 })
 

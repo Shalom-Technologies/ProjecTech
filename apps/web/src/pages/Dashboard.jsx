@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
+import { SiteView } from '@sitebuilder/renderer'
+import '@sitebuilder/renderer/site.css'
+import { templates, createSiteFromTemplate } from '@sitebuilder/schema'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import Logo from '../components/Logo.jsx'
@@ -15,6 +18,7 @@ export default function Dashboard() {
   const [error, setError] = useState('')
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
+  const [templateId, setTemplateId] = useState('blank')
 
   const load = useCallback(async () => {
     try {
@@ -38,7 +42,7 @@ export default function Dashboard() {
     e.preventDefault()
     setError('')
     try {
-      const { site } = await api('/sites', { method: 'POST', body: { name } })
+      const { site } = await api('/sites', { method: 'POST', body: { name, templateId } })
       navigate(`/sites/${site.id}`)
     } catch (err) {
       setError(err.message)
@@ -111,8 +115,19 @@ export default function Dashboard() {
             <label className="field">Site name
               <input className="input" autoFocus required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Kahawa Corner" />
             </label>
-            <button className="btn btn-primary">Create site</button>
-            <button type="button" className="btn" onClick={() => setCreating(false)}>Cancel</button>
+            <fieldset className="tpl-pick">
+              <legend>Start from</legend>
+              <div className="tpl-grid">
+                <TemplateCard id="blank" title="Blank" text="Start with one simple section." selected={templateId === 'blank'} onPick={setTemplateId} />
+                {Object.entries(templates).map(([id, t]) => (
+                  <TemplateCard key={id} id={id} title={t.name} text={t.description} selected={templateId === id} onPick={setTemplateId} />
+                ))}
+              </div>
+            </fieldset>
+            <div className="dash-new-actions">
+              <button className="btn btn-primary">Create site</button>
+              <button type="button" className="btn" onClick={() => setCreating(false)}>Cancel</button>
+            </div>
           </form>
         ) : (
           <button className="btn btn-primary" disabled={!data || atLimit} onClick={() => setCreating(true)}>
@@ -122,5 +137,22 @@ export default function Dashboard() {
         {atLimit && <p className="dash-limit">Your plan includes {data.usage.limits.sites} site{data.usage.limits.sites === 1 ? '' : 's'}. Upgrading will be available soon.</p>}
       </main>
     </div>
+  )
+}
+
+// A small live preview of a template: the real page, drawn at full width then scaled down.
+const previews = {}
+function TemplateCard({ id, title, text, selected, onPick }) {
+  if (id !== 'blank' && !previews[id]) previews[id] = createSiteFromTemplate(id, 'Your Business')
+  const site = previews[id]
+  return (
+    <label className={`tpl-card ${selected ? 'on' : ''}`}>
+      <input type="radio" name="template" value={id} checked={selected} onChange={() => onPick(id)} />
+      <div className="tpl-thumb" aria-hidden="true">
+        {site ? <div className="tpl-scale"><SiteView site={site} pageId={site.pages[0].id} /></div> : <span>Blank page</span>}
+      </div>
+      <b>{title}</b>
+      <small>{text}</small>
+    </label>
   )
 }

@@ -58,3 +58,49 @@ export function AlignField({ value, onChange }) {
     </Field>
   )
 }
+
+// A list of short texts (list items, price features) with add and remove.
+export function StringList({ label, items, onChange, max = 12, addLabel = 'Add' }) {
+  const set = (i, v) => onChange(items.map((x, j) => (j === i ? v : x)))
+  return (
+    <Field label={label}>
+      <div className="rows">
+        {items.map((it, i) => (
+          <div className="row" key={i}>
+            <input className="input" value={it} onChange={(e) => set(i, e.target.value)} />
+            <button type="button" className="row-x" aria-label="Remove" onClick={() => onChange(items.filter((_, j) => j !== i))}>&times;</button>
+          </div>
+        ))}
+        {items.length < max && <button type="button" className="link-btn" onClick={() => onChange([...items, ''])}>+ {addLabel}</button>}
+      </div>
+    </Field>
+  )
+}
+
+// A list of small records. `fields` describes the inputs: [{ key, placeholder, type: 'text' | 'area' | 'select', options }].
+export function RecordList({ label, items, onChange, fields, blank, max = 8, addLabel = 'Add' }) {
+  const set = (i, key, v) => onChange(items.map((x, j) => (j === i ? { ...x, [key]: v } : x)))
+  return (
+    <Field label={label}>
+      <div className="rows">
+        {items.map((it, i) => (
+          <div className="row rec" key={i}>
+            <div className="rec-fields">
+              {fields.map((f) =>
+                f.type === 'select' ? (
+                  <select key={f.key} className="input" value={it[f.key]} onChange={(e) => set(i, f.key, e.target.value)}>{f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+                ) : f.type === 'area' ? (
+                  <textarea key={f.key} className="input" rows={2} placeholder={f.placeholder} value={it[f.key]} onChange={(e) => set(i, f.key, e.target.value)} />
+                ) : (
+                  <input key={f.key} className="input" placeholder={f.placeholder} value={it[f.key]} onChange={(e) => set(i, f.key, e.target.value)} />
+                ),
+              )}
+            </div>
+            <button type="button" className="row-x" aria-label="Remove" onClick={() => onChange(items.filter((_, j) => j !== i))}>&times;</button>
+          </div>
+        ))}
+        {items.length < max && <button type="button" className="link-btn" onClick={() => onChange([...items, { ...blank }])}>+ {addLabel}</button>}
+      </div>
+    </Field>
+  )
+}

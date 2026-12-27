@@ -1,7 +1,10 @@
-import { blockTypes, sectionDefaults, safeUrl } from '@sitebuilder/schema'
+import { blockTypes, sectionDefaults, safeUrl, fontStack } from '@sitebuilder/schema'
 import EditableText from './EditableText.jsx'
 
-const FONT_FALLBACK = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const SOCIAL_LABEL = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', x: 'X', tiktok: 'TikTok', linkedin: 'LinkedIn', youtube: 'YouTube', email: 'Email', phone: 'Call' }
+
+// A URL placed inside CSS url("...") must not be able to close the quotes or the bracket.
+const cssUrl = (u) => `url("${encodeURI(safeUrl(u)).replace(/["()\\]/g, (c) => '%' + c.charCodeAt(0).toString(16))}")`
 
 // Renders one page of a site. Used by the editor canvas (with `edit`) and by publishing (without).
 //   edit = { selected: { kind, id } | null, onSelect({ kind, id }), onText(blockId, prop, value), Handle? }
@@ -13,8 +16,8 @@ export default function SiteView({ site, pageId, edit }) {
     '--sv-primary': colors.primary,
     '--sv-bg': colors.background,
     '--sv-text': colors.text,
-    '--sv-font-heading': `"${fonts.heading}", ${FONT_FALLBACK}`,
-    '--sv-font-body': `"${fonts.body}", ${FONT_FALLBACK}`,
+    '--sv-font-heading': fontStack(fonts.heading),
+    '--sv-font-body': fontStack(fonts.body),
   }
   return (
     <div
@@ -56,10 +59,18 @@ function Section({ section, edit }) {
   const p = { ...sectionDefaults, ...section.props }
   const selected = isSel(edit, 'section', section.id)
   const style = {}
-  if (p.background) style.background = p.background
+  if (p.background === 'primary') style.background = 'var(--sv-primary)'
+  else if (p.background) style.background = p.background
   if (p.color) style.color = p.color
+  if (p.backgroundImage) {
+    const shade = p.overlay > 0 ? `linear-gradient(rgba(0,0,0,${p.overlay / 100}), rgba(0,0,0,${p.overlay / 100})), ` : ''
+    style.backgroundImage = `${shade}${cssUrl(p.backgroundImage)}`
+    style.backgroundSize = 'cover'
+    style.backgroundPosition = 'center'
+  }
   return (
     <section
+      data-bg={p.background === 'primary' ? 'primary' : undefined}
       className={`sv-section sv-pad-${p.paddingY} sv-align-${p.align} ${selected ? 'sv-selected' : ''}`}
       style={style}
       data-sv-id={section.id}
@@ -127,6 +138,76 @@ function Block({ block, edit }) {
           {p.src && <img className="sv-image sv-rounded" src={safeUrl(p.src)} alt="" loading="lazy" />}
           {text('title', 'h3', { className: 'sv-card-title' })}
           {text('text', 'p', { className: 'sv-text', multiline: true })}
+        </div>
+      )
+      break
+    case 'navbar':
+      body = (
+        <nav className="sv-nav">
+          {text('brand', 'strong', { className: 'sv-brand' })}
+          <div className="sv-nav-links">
+            {p.links.map((l, i) => (
+              <a key={i} href={edit ? undefined : safeUrl(l.href)} onClick={edit ? (e) => e.preventDefault() : undefined}>{l.label}</a>
+            ))}
+            {p.buttonText && (
+              <a className="sv-button sv-button-solid sv-button-sm" href={edit ? undefined : safeUrl(p.buttonHref)} onClick={edit ? (e) => e.preventDefault() : undefined}>{p.buttonText}</a>
+            )}
+          </div>
+        </nav>
+      )
+      break
+    case 'list':
+      body = (
+        <ul className={`sv-list sv-list-${p.style}`}>
+          {p.items.map((it, i) => <li key={i}>{it}</li>)}
+        </ul>
+      )
+      break
+    case 'quote':
+      body = (
+        <figure className="sv-quote">
+          {text('text', 'blockquote', { multiline: true })}
+          {text('author', 'figcaption')}
+        </figure>
+      )
+      break
+    case 'pricing':
+      body = (
+        <div className={`sv-price ${p.highlight ? 'sv-price-hot' : ''}`}>
+          {text('name', 'h3', { className: 'sv-price-name' })}
+          <div className="sv-price-amount">{text('price', 'span', { className: 'sv-price-value' })}{(p.period || edit) && text('period', 'small')}</div>
+          <ul className="sv-list sv-list-checks">{p.features.map((f, i) => <li key={i}>{f}</li>)}</ul>
+          {p.buttonText && (
+            <a className={`sv-button ${p.highlight ? 'sv-button-solid' : 'sv-button-outline'}`} href={edit ? undefined : safeUrl(p.href)} onClick={edit ? (e) => e.preventDefault() : undefined}>{p.buttonText}</a>
+          )}
+        </div>
+      )
+      break
+    case 'faq':
+      body = (
+        <div className="sv-faq">
+          {p.items.map((it, i) => (
+            <details key={i}><summary>{it.q}</summary><p>{it.a}</p></details>
+          ))}
+        </div>
+      )
+      break
+    case 'video':
+      body = p.videoId ? (
+        <div className="sv-video">
+          <iframe src={`https://www.youtube-nocookie.com/embed/${p.videoId}`} title="Video" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowFullScreen />
+          {edit && <div className="sv-video-shield" />}
+        </div>
+      ) : edit ? (
+        <div className="sv-image-empty">Paste a YouTube link in the settings panel</div>
+      ) : null
+      break
+    case 'social':
+      body = (
+        <div className={`sv-social sv-align-${p.align}`}>
+          {p.links.map((l, i) => (
+            <a key={i} href={edit ? undefined : safeUrl(l.url)} onClick={edit ? (e) => e.preventDefault() : undefined} rel="noopener noreferrer" target={edit ? undefined : '_blank'}>{SOCIAL_LABEL[l.kind]}</a>
+          ))}
         </div>
       )
       break
