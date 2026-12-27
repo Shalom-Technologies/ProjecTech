@@ -1,5 +1,6 @@
 import { ArrowUp, ArrowDown, Copy, Trash2, Plus, FileText } from 'lucide-react'
 import { blockTypes, sectionPresets } from '@sitebuilder/schema'
+import { LibraryItem } from './DragHandle.jsx'
 
 function Row({ depth, label, selected, onClick, actions, sel }) {
   return (
@@ -57,14 +58,15 @@ export default function Outline({ editor, limits }) {
         {page.sections.length === 0 && <p className="muted">Nothing here yet.</p>}
       </div>
 
-      <details className="ol-add">
+      <details className="ol-add" open>
         <summary><Plus size={14} /> Add section</summary>
-        <div>{Object.entries(sectionPresets).map(([type, p]) => <button key={type} onClick={() => actions.addSection(type)}>{p.label}</button>)}</div>
+        <div>{Object.entries(sectionPresets).map(([type, p]) => <LibraryItem key={type} kind="section" type={type} label={p.label} onAdd={() => actions.addSection(type)} />)}</div>
+        <small className="muted">Click to add, or drag onto the page.</small>
       </details>
-      <details className="ol-add">
+      <details className="ol-add" open>
         <summary><Plus size={14} /> Add block</summary>
-        <div>{Object.entries(blockTypes).map(([type, b]) => <button key={type} onClick={() => actions.addBlock(type)}>{b.label}</button>)}</div>
-        <small className="muted">Goes into the selected section.</small>
+        <div>{Object.entries(blockTypes).map(([type, b]) => <LibraryItem key={type} kind="block" type={type} label={b.label} onAdd={() => actions.addBlock(type)} />)}</div>
+        <small className="muted">Click to add to the selected section, or drag onto the page.</small>
       </details>
     </aside>
   )

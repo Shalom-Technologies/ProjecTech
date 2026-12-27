@@ -53,3 +53,52 @@ describe('editor operations', () => {
     expect(JSON.stringify(c)).toBe(before)
   })
 })
+
+describe('relocate (drag and drop moves)', () => {
+  const build = () => {
+    const c = base()
+    const pageId = c.pages[0].id
+    const a = createSection('content')
+    const b = createSection('features')
+    return { c: produce(c, (d) => { ops.insertSection(d, pageId, a); ops.insertSection(d, pageId, b) }), a, b, pageId }
+  }
+  const order = (c) => c.pages[0].sections.map((s) => s.id)
+
+  it('moves a section later without off-by-one errors', () => {
+    const { c, a, b } = build() // hero, a, b
+    const hero = c.pages[0].sections[0].id
+    // Drop the hero after b: index counts the list before the move (3 = end).
+    const moved = produce(c, (d) => ops.relocate(d, { kind: 'section', id: hero }, { index: 3 }))
+    expect(order(moved)).toEqual([a.id, b.id, hero])
+  })
+
+  it('moves a section earlier', () => {
+    const { c, a, b } = build()
+    const hero = c.pages[0].sections[0].id
+    const moved = produce(c, (d) => ops.relocate(d, { kind: 'section', id: b.id }, { index: 0 }))
+    expect(order(moved)).toEqual([b.id, hero, a.id])
+  })
+
+  it('moves a block into another section', () => {
+    const { c, a } = build()
+    const hero = c.pages[0].sections[0]
+    const block = hero.blocks[0]
+    const moved = produce(c, (d) => ops.relocate(d, { kind: 'block', id: block.id }, { sectionId: a.id, index: 1 }))
+    expect(moved.pages[0].sections[0].blocks.map((x) => x.id)).not.toContain(block.id)
+    expect(moved.pages[0].sections[1].blocks[1].id).toBe(block.id)
+    expect(siteSchema.safeParse(moved).success).toBe(true)
+  })
+
+  it('reorders blocks inside one section', () => {
+    const { c } = build()
+    const [b0, b1, b2] = c.pages[0].sections[0].blocks.map((x) => x.id)
+    const moved = produce(c, (d) => ops.relocate(d, { kind: 'block', id: b0 }, { sectionId: c.pages[0].sections[0].id, index: 3 }))
+    expect(moved.pages[0].sections[0].blocks.map((x) => x.id)).toEqual([b1, b2, b0])
+  })
+
+  it('does nothing for an unknown item', () => {
+    const { c } = build()
+    const same = produce(c, (d) => ops.relocate(d, { kind: 'block', id: 'nope' }, { sectionId: 'x', index: 0 }))
+    expect(same).toBe(c)
+  })
+})

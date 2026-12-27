@@ -6,10 +6,11 @@ export default function EditableText({ as: Tag = 'span', value, edit, onChange, 
   const ref = useRef(null)
   const [initial] = useState(value)
 
-  // Show changes made elsewhere (like the properties panel), but never while typing here.
+  // Show changes made elsewhere (properties panel, undo and redo). While typing here the DOM already
+  // matches `value`, so nothing is rewritten and the caret stays put.
   useEffect(() => {
     const el = ref.current
-    if (el && document.activeElement !== el && el.innerText !== value) el.innerText = value
+    if (el && el.innerText.replace(/\n$/, '') !== value) el.innerText = value
   }, [value])
 
   if (!edit) return <Tag className={className} style={style}>{value}</Tag>
@@ -25,7 +26,6 @@ export default function EditableText({ as: Tag = 'span', value, edit, onChange, 
       data-placeholder="Type here"
       onInput={(e) => onChange(e.currentTarget.innerText.replace(/\n$/, ''))}
       onKeyDown={(e) => {
-        e.stopPropagation()
         if (e.key === 'Enter' && !multiline) {
           e.preventDefault()
           e.currentTarget.blur()

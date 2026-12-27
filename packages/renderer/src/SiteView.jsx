@@ -4,7 +4,8 @@ import EditableText from './EditableText.jsx'
 const FONT_FALLBACK = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
 // Renders one page of a site. Used by the editor canvas (with `edit`) and by publishing (without).
-//   edit = { selected: { kind, id } | null, onSelect({ kind, id }), onText(blockId, prop, value) }
+//   edit = { selected: { kind, id } | null, onSelect({ kind, id }), onText(blockId, prop, value), Handle? }
+//   Handle is an optional component the editor supplies to show a drag grip on the selected item.
 export default function SiteView({ site, pageId, edit }) {
   const page = site.pages.find((p) => p.id === pageId) || site.pages[0]
   const { colors, fonts } = site.theme
@@ -31,6 +32,24 @@ export default function SiteView({ site, pageId, edit }) {
   )
 }
 
+// Drag the bar at the bottom of a spacer to change its height.
+function Resizer({ height, onChange }) {
+  const onDown = (e) => {
+    e.stopPropagation()
+    e.preventDefault()
+    const startY = e.clientY
+    const start = height
+    const move = (ev) => onChange(Math.max(8, Math.min(240, Math.round((start + ev.clientY - startY) / 4) * 4)))
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+  return <div className="sv-resize" role="separator" aria-label="Drag to change height" onPointerDown={onDown} onClick={(e) => e.stopPropagation()} />
+}
+
 const isSel = (edit, kind, id) => edit?.selected?.kind === kind && edit.selected.id === id
 
 function Section({ section, edit }) {
@@ -47,6 +66,7 @@ function Section({ section, edit }) {
       onClick={edit ? (e) => { e.stopPropagation(); edit.onSelect({ kind: 'section', id: section.id }) } : undefined}
     >
       {selected && <span className="sv-tag">Section</span>}
+      {selected && edit.Handle && <edit.Handle kind="section" id={section.id} label="section" />}
       <div className={`sv-grid sv-cols-${p.columns}`}>
         {section.blocks.map((block) => (
           <Block key={block.id} block={block} edit={edit} />
@@ -111,7 +131,11 @@ function Block({ block, edit }) {
       )
       break
     case 'spacer':
-      body = <div style={{ height: p.height }} />
+      body = (
+        <div className="sv-spacer" style={{ height: p.height }}>
+          {edit && selected && <Resizer height={p.height} onChange={(h) => edit.onText(block.id, 'height', h)} />}
+        </div>
+      )
       break
     case 'divider':
       body = <hr className="sv-divider" />
@@ -127,6 +151,7 @@ function Block({ block, edit }) {
       onClick={(e) => { e.stopPropagation(); edit.onSelect({ kind: 'block', id: block.id }) }}
     >
       {selected && <span className="sv-tag" contentEditable={false}>{def.label}</span>}
+      {selected && edit.Handle && <edit.Handle kind="block" id={block.id} label={def.label.toLowerCase()} />}
       {body}
     </div>
   )

@@ -53,3 +53,14 @@
 .pick-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
 .pick-actions .btn { padding: 6px 12px; font-size: 13px; }
 @media (max-width: 1000px) { .ed-body { grid-template-columns: 220px 1fr 240px; } }
+
+/* Banner, preview sizes and drag and drop */
+.ed { grid-template-rows: 52px auto minmax(0, 1fr); }
+.ed-banner { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: #fef3c7; color: #78350f; font-size: 14px; }
+.ed-frame { transition: max-width .25s ease; }
+.ed-hint { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 12px; margin: -36px 0 20px; }
+.ed-drop { position: fixed; z-index: 1000; background: #2563eb; border-radius: 4px; box-shadow: 0 0 0 3px rgba(37, 99, 235, .25); pointer-events: none; }
+.ed-drag-chip { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 8px; font: 600 13px var(--font-body); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); cursor: grabbing; }
+.lib-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 6px; font: 500 12px var(--font-body); color: var(--text); cursor: grab; touch-action: none; }
+.lib-item:hover { border-color: var(--primary); }
+.ed-bar .seg { margin-top: 0; }

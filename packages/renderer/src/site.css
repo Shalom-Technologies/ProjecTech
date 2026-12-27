@@ -43,3 +43,19 @@
 .sv-tag { position: absolute; top: -22px; left: 0; background: #2563eb; color: #fff; font: 600 11px/1 system-ui, sans-serif; padding: 5px 8px; border-radius: 6px 6px 0 0; z-index: 3; pointer-events: none; white-space: nowrap; }
 .sv-section > .sv-tag { top: 0; left: 0; border-radius: 0 0 6px 0; }
 .sv-empty { padding: 80px 24px; text-align: center; color: rgba(127, 127, 127, .9); font: 15px system-ui, sans-serif; }
+
+.sv-handle { position: absolute; top: -22px; left: 62px; z-index: 4; display: grid; place-items: center; width: 24px; height: 22px; border: none; border-radius: 6px 6px 0 0; background: #2563eb; color: #fff; cursor: grab; padding: 0; touch-action: none; }
+.sv-handle:active { cursor: grabbing; }
+.sv-section > .sv-handle { top: 0; left: 62px; border-radius: 0 0 6px 6px; }
+.sv-spacer { position: relative; }
+.sv-edit .sv-spacer { background: repeating-linear-gradient(45deg, rgba(127,127,127,.12) 0 6px, transparent 6px 12px); border-radius: 6px; }
+.sv-resize { position: absolute; left: 20%; right: 20%; bottom: -5px; height: 10px; border-radius: 99px; background: #2563eb; cursor: ns-resize; z-index: 3; touch-action: none; }
+
+/* Smaller screens (a narrow frame in the editor, or a phone on a published site). */
+@container (max-width: 520px) {
+  .sv-pad-xl { padding-top: 64px; padding-bottom: 64px; }
+  .sv-pad-l { padding-top: 44px; padding-bottom: 44px; }
+  .sv-pad-m { padding-top: 32px; padding-bottom: 32px; }
+  .sv-section > .sv-grid { padding-left: 18px; padding-right: 18px; }
+  .sv { font-size: 16px; }
+}

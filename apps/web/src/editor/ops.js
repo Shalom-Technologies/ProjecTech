@@ -72,3 +72,24 @@ export function canMove(c, sel, delta) {
   const to = at.index + delta
   return to >= 0 && to < at.list.length
 }
+
+// Moves a section or block to a new place. `target` is { sectionId?, index } (sectionId for blocks).
+// `index` counts positions in the list as it was before the move.
+export function relocate(c, sel, target) {
+  const at = locate(c, sel)
+  if (!at) return
+  const item = at.list[at.index]
+  let dest
+  if (sel.kind === 'section') dest = findPage(c, at.page.id).sections
+  else {
+    for (const page of c.pages) {
+      const s = page.sections.find((x) => x.id === target.sectionId)
+      if (s) dest = s.blocks
+    }
+  }
+  if (!dest) return
+  let index = target.index
+  if (dest === at.list && at.index < index) index -= 1
+  at.list.splice(at.index, 1)
+  dest.splice(Math.max(0, Math.min(index, dest.length)), 0, item)
+}
