@@ -1,4 +1,16 @@
-name = "sitebuilder-api"
+name = "projectech-api"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
-# D1, R2 and KV bindings are added in Phase 2.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "projectech-db"
+database_id = "807ebbad-fd2e-42ee-aba1-431b22b14264"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "720d6713ea8d4936af6d1bfe2989b0a5"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "projectech-media"
