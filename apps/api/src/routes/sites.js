@@ -1,10 +1,11 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { siteSchema, createBlankSite, createSiteFromTemplate, templates } from '@sitebuilder/schema'
+import { siteSchema, createBlankSite, createSiteFromTemplate, templates, buildAiSite, AI_LIMITS } from '@sitebuilder/schema'
 import { requireUser } from './auth.js'
 import { hit } from '../lib/ratelimit.js'
 import { isValidSubdomain, uniqueSubdomain } from '../lib/slug.js'
 import { sniffImage } from '../lib/images.js'
+import { run, AiError, generateSystem, generateUser, GENERATE_MAX_TOKENS } from '../lib/ai.js'
 import { planFor, MAX_CONTENT_BYTES, SNAPSHOT_INTERVAL, MAX_VERSIONS, UPLOADS_PER_HOUR } from '../limits.js'
 
 const sites = new Hono()
@@ -51,14 +52,34 @@ sites.get('/', async (c) => {
 
 sites.post('/', async (c) => {
   const user = c.get('user')
-  const { data, error } = await json(c, z.object({ name: nameField, templateId: z.enum(['blank', ...Object.keys(templates)]).default('blank') }))
+  const { data, error } = await json(c, z.object({
+    name: nameField,
+    templateId: z.enum(['blank', 'ai', ...Object.keys(templates)]).default('blank'),
+    prompt: z.string().trim().max(AI_LIMITS.prompt).optional(),
+  }))
   if (error) return error
+  if (data.templateId === 'ai' && (data.prompt || '').length < 10) {
+    return c.json({ error: 'Tell us a little more about your business (at least a sentence).' }, 400)
+  }
   const u = await usage(c, user)
   if (u.sites >= u.limits.sites) {
     return c.json({ error: `Your ${user.plan} plan allows ${u.limits.sites} site${u.limits.sites === 1 ? '' : 's'}. Upgrade to add more.`, code: 'site_limit' }, 403)
   }
   const id = crypto.randomUUID()
-  const content = JSON.stringify(data.templateId === 'blank' ? createBlankSite(data.name) : createSiteFromTemplate(data.templateId, data.name))
+  let built
+  if (data.templateId === 'ai') {
+    // The site is only created if the AI succeeds, so a failure never uses up the user's site allowance.
+    try {
+      built = await run(c.env, user, 'generate', { system: generateSystem(), user: generateUser(data.name, data.prompt), maxTokens: GENERATE_MAX_TOKENS }, (spec) => buildAiSite(spec, data.name))
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message, code: err.code }, err.status)
+      console.error('[ai] could not build a site', err?.message)
+      return c.json({ error: 'The AI answer could not be used. Please try again.', code: 'ai_failed' }, 502)
+    }
+  } else {
+    built = data.templateId === 'blank' ? createBlankSite(data.name) : createSiteFromTemplate(data.templateId, data.name)
+  }
+  const content = JSON.stringify(built)
   const subdomain = await uniqueSubdomain(c.env.DB, data.name)
   const t = now()
   try {

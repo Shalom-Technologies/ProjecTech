@@ -64,3 +64,7 @@
 .tpl-card small { color: var(--muted); font-size: 12px; line-height: 1.4; }
 .tpl-thumb { height: 150px; overflow: hidden; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); position: relative; margin-bottom: 6px; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
 .tpl-scale { position: absolute; top: 0; left: 0; width: 1000px; transform: scale(.19); transform-origin: top left; pointer-events: none; }
+
+.tpl-card.off { opacity: .55; cursor: not-allowed; }
+.dash-new textarea.input { resize: vertical; }
+.dash-new .field small { display: block; margin-top: 4px; }

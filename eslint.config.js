@@ -6,7 +6,7 @@ export default [
   { ignores: ['**/node_modules', '**/dist', '**/.wrangler', 'old'] },
   js.configs.recommended,
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs}'],
     plugins: { react },
     languageOptions: {
       ecmaVersion: 2024,

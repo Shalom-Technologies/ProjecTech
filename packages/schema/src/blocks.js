@@ -21,8 +21,9 @@ export const blockTypes = {
   },
   text: {
     label: 'Text',
-    defaults: { text: 'Write something about your business here.', align: 'left' },
-    schema: z.object({ text: z.string().max(5000), align }),
+    defaults: { text: 'Write something about your business here.', align: 'left', style: 'normal' },
+    // kicker = small label above a heading, lead = larger intro paragraph, statement = big display line
+    schema: z.object({ text: z.string().max(5000), align, style: z.enum(['normal', 'kicker', 'lead', 'statement']).default('normal') }),
   },
   image: {
     label: 'Image',
@@ -36,8 +37,9 @@ export const blockTypes = {
   },
   card: {
     label: 'Card',
-    defaults: { title: 'Feature', text: 'Describe it in a sentence or two.', src: '' },
-    schema: z.object({ title: z.string().max(120), text: z.string().max(1000), src: url }),
+    defaults: { title: 'Feature', text: 'Describe it in a sentence or two.', src: '', variant: 'soft' },
+    // numbered shows 01, 02, 03 (good for steps), accent fills the card with the main colour
+    schema: z.object({ title: z.string().max(120), text: z.string().max(1000), src: url, variant: z.enum(['soft', 'outlined', 'plain', 'numbered', 'accent']).default('soft') }),
   },
   navbar: {
     label: 'Menu bar',
@@ -100,9 +102,12 @@ export const sectionPropsSchema = z.object({
   paddingY: z.enum(['s', 'm', 'l', 'xl']),
   align,
   columns: z.number().int().min(1).max(4),
+  // split puts all blocks but the last beside the last one when it is an image or video (splitReverse swaps the sides)
+  layout: z.enum(['stack', 'split', 'splitReverse']).default('stack'),
+  width: z.enum(['normal', 'narrow']).default('normal'),
 })
 
-const sectionDefaults = { background: '', color: '', backgroundImage: '', overlay: 0, paddingY: 'l', align: 'left', columns: 1 }
+const sectionDefaults = { background: '', color: '', backgroundImage: '', overlay: 0, paddingY: 'l', align: 'left', columns: 1, layout: 'stack', width: 'normal' }
 
 const B = (type, props) => ({ type, props })
 
@@ -120,6 +125,54 @@ export const sectionPresets = {
       B('heading', { text: 'Welcome to your business', level: 1, align: 'center' }),
       B('text', { text: 'Tell visitors what you do and why they should choose you.', align: 'center' }),
       B('button', { text: 'Get in touch', href: '#contact', variant: 'solid', align: 'center' }),
+    ],
+  },
+  heroSplit: {
+    label: 'Hero with image beside', group: 'Top and bottom',
+    props: { paddingY: 'xl', layout: 'split' },
+    blocks: () => [
+      B('text', { text: 'A SHORT LABEL', style: 'kicker' }),
+      B('heading', { text: 'A headline that says what you do', level: 1 }),
+      B('text', { text: 'One or two sentences about who it is for and why it is good.', style: 'lead' }),
+      B('button', { text: 'Get in touch', href: '#contact', variant: 'solid' }),
+      B('image', {}),
+    ],
+  },
+  statement: {
+    label: 'Big statement', group: 'Content',
+    props: { paddingY: 'xl', align: 'center', width: 'narrow' },
+    blocks: () => [
+      B('text', { text: 'One bold sentence that says what makes you different.', style: 'statement', align: 'center' }),
+      B('button', { text: 'Learn more', href: '#contact', variant: 'outline', align: 'center' }),
+    ],
+  },
+  split: {
+    label: 'Text with image beside', group: 'Content',
+    props: { paddingY: 'l', layout: 'split' },
+    blocks: () => [
+      B('text', { text: 'OUR STORY', style: 'kicker' }),
+      B('heading', { text: 'A heading for this section', level: 2 }),
+      B('text', {}),
+      B('image', {}),
+    ],
+  },
+  splitReverse: {
+    label: 'Image with text beside', group: 'Content',
+    props: { paddingY: 'l', layout: 'splitReverse' },
+    blocks: () => [
+      B('heading', { text: 'A heading for this section', level: 2 }),
+      B('text', {}),
+      B('button', { text: 'Find out more', href: '#contact', variant: 'outline' }),
+      B('image', {}),
+    ],
+  },
+  steps: {
+    label: 'Numbered steps', group: 'Content',
+    props: { paddingY: 'l', columns: 3 },
+    blocks: () => [
+      B('card', { title: 'First step', text: 'What happens first.', variant: 'numbered' }),
+      B('card', { title: 'Second step', text: 'What happens next.', variant: 'numbered' }),
+      B('card', { title: 'Third step', text: 'How it ends.', variant: 'numbered' }),
     ],
   },
   heroPhoto: {

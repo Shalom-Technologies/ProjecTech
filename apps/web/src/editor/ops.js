@@ -26,6 +26,13 @@ export function insertSection(c, pageId, section, index) {
   page.sections.splice(index ?? page.sections.length, 0, section)
 }
 
+export function replaceSection(c, section) {
+  for (const page of c.pages) {
+    const i = page.sections.findIndex((x) => x.id === section.id)
+    if (i !== -1) return void (page.sections[i] = section)
+  }
+}
+
 export function insertBlock(c, sectionId, block, index) {
   for (const page of c.pages) {
     const s = page.sections.find((x) => x.id === sectionId)

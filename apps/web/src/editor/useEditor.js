@@ -38,6 +38,16 @@ export function useEditor(initial) {
       update((c) => ops.insertBlock(c, section.id, block, at?.block ? at.bi + 1 : undefined))
       setSelection({ kind: 'block', id: block.id })
     },
+    // From the AI: swap a section for its rewritten version, or add a section it wrote.
+    replaceSection(section) {
+      update((c) => ops.replaceSection(c, section))
+      setSelection({ kind: 'section', id: section.id })
+    },
+    insertSectionObject(section) {
+      const at = selection && ops.locate(content, selection)
+      update((c) => ops.insertSection(c, page.id, section, at ? at.si + 1 : undefined))
+      setSelection({ kind: 'section', id: section.id })
+    },
     // Used by drag and drop.
     insertSectionAt(type, index) {
       const section = createSection(type)

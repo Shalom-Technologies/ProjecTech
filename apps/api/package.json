@@ -8,6 +8,7 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@sitebuilder/schema": "^0.1.0",
     "hono": "^5.0.4",
     "zod": "^4.0.0"

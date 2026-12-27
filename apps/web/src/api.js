@@ -1,8 +1,8 @@
 // Small fetch wrapper: JSON in/out, cookies included, errors thrown with a readable message.
-export async function api(path, { method = 'GET', body, keepalive = false } = {}) {
-  // Give up after 15s so forms show an error instead of spinning forever.
+export async function api(path, { method = 'GET', body, keepalive = false, timeout = 15000 } = {}) {
+  // Give up after 15s (longer for AI requests) so forms show an error instead of spinning forever.
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 15000)
+  const timer = setTimeout(() => controller.abort(), timeout)
   let res
   try {
     res = await fetch(`/api${path}`, {

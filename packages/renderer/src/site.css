@@ -94,3 +94,26 @@
 /* Buttons on a section filled with the main colour */
 .sv-section[data-bg='primary'] .sv-button-solid { background: #fff; border-color: #fff; color: var(--sv-primary); }
 .sv-section[data-bg='primary'] .sv-button-outline { border-color: #fff; color: #fff; }
+
+/* Layout and style variety */
+.sv-narrow > .sv-grid { max-width: 720px; }
+.sv-split { grid-template-columns: 1fr; gap: 28px 48px; align-items: center; }
+.sv-split-main { display: grid; gap: 16px; min-width: 0; align-content: start; }
+.sv-split-side { min-width: 0; }
+@container (min-width: 720px) {
+  .sv-split { grid-template-columns: 1.1fr 1fr; }
+  .sv-split-rev { grid-template-columns: 1fr 1.1fr; }
+  .sv-split-rev .sv-split-main { order: 2; }
+  .sv-split-rev .sv-split-side { order: 1; }
+}
+.sv-text-kicker { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--sv-primary); }
+.sv-section[data-bg='primary'] .sv-text-kicker { color: inherit; opacity: .85; }
+.sv-text-lead { font-size: 20px; line-height: 1.55; opacity: .9; }
+.sv-text-statement { font-family: var(--sv-font-heading); font-size: clamp(26px, 4.8cqw, 42px); line-height: 1.22; font-weight: 600; }
+.sv-card-outlined { background: transparent; border: 1.5px solid rgba(127, 127, 127, .4); }
+.sv-card-plain { background: transparent; padding: 0; }
+.sv-card-accent { background: var(--sv-primary); color: #fff; }
+.sv-card-accent .sv-text { opacity: .92; }
+.sv-card-num { font: 700 38px var(--sv-font-heading); color: var(--sv-primary); line-height: 1; }
+.sv-section[data-bg='primary'] .sv-card-num { color: inherit; }
+.sv-card-numbered { background: transparent; padding: 0; gap: 10px; border-top: 3px solid var(--sv-primary); padding-top: 18px; }

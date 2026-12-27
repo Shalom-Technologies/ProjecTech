@@ -242,14 +242,14 @@ function EditorInner({ siteId, site, limits }) {
       </div>
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd} onDragCancel={endDrag}>
         <div className="ed-body">
-          <Outline editor={editor} limits={limits} />
+          <Outline editor={editor} limits={limits} siteId={siteId} />
           <div className="ed-canvas" ref={canvasRef} onClick={() => actions.select({ kind: 'page', id: page.id })}>
             <div className="ed-frame" ref={frameRef} style={{ maxWidth: width }} onClick={(e) => e.stopPropagation()}>
               <SiteView site={content} pageId={page.id} edit={edit} />
             </div>
             <p className="ed-hint"><DeviceIcon size={14} /> {DEVICES[device][0]} preview, {width}px wide</p>
           </div>
-          <Properties editor={editor} media={media} onUpload={onUpload} uploading={uploading} />
+          <Properties editor={editor} media={media} onUpload={onUpload} uploading={uploading} siteId={siteId} />
         </div>
         {drop && <div className="ed-drop" style={{ top: drop.line.top, left: drop.line.left, width: drop.line.width, height: drop.line.height }} />}
         <DragOverlay dropAnimation={null}>{drag && <div className="ed-drag-chip">{drag.label}</div>}</DragOverlay>

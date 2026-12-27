@@ -18,6 +18,12 @@ bucket_name = "projectech-media"
 [vars]
 APP_URL = "http://localhost:5173"
 EMAIL_FROM = "ProjecTech <noreply@projectech.dev>"
+# Which Claude model does what. Change these to switch models; nothing else needs touching.
+AI_MODEL_GENERATE = "claude-haiku-5-5"   # builds a whole site (chosen after a side-by-side test)
+AI_MODEL_EDIT = "claude-haiku-5-5"       # small edits to one section
+AI_MODEL_FALLBACK = "claude-sonnet-5-6"  # tried once if the first model gives an answer we cannot use
+AI_DAILY_CAP = "300"                     # most AI requests per day, all users together
+# The API key is a secret, never put it here: .dev.vars locally, `wrangler secret put ANTHROPIC_API_KEY` online.
 
 # Fixed port: the web app's dev proxy expects 8787. If it's taken, fail instead of moving.
 [dev]

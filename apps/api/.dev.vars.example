@@ -1,0 +1,5 @@
+# Copy this file to .dev.vars (which git ignores) and paste your key after the equals sign.
+# Create a key at https://platform.claude.com/ (Settings > API keys) and add a few dollars of credit.
+ANTHROPIC_API_KEY=
+# Optional: a Resend key to send real emails instead of printing them in the terminal.
+RESEND_API_KEY=

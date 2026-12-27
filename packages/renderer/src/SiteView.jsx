@@ -68,26 +68,40 @@ function Section({ section, edit }) {
     style.backgroundSize = 'cover'
     style.backgroundPosition = 'center'
   }
+  // Side-by-side layout needs a picture or video to put beside the text. On a published page without one,
+  // fall back to a plain stack so there is no empty gap. The editor always shows the slot.
+  const media = section.blocks[section.blocks.length - 1]
+  const split = (p.layout === 'split' || p.layout === 'splitReverse') && section.blocks.length >= 2 && ['image', 'video'].includes(media.type) && (edit || media.props.src || media.props.videoId)
+  const cards = section.blocks.filter((b) => b.type === 'card')
   return (
     <section
       data-bg={p.background === 'primary' ? 'primary' : undefined}
-      className={`sv-section sv-pad-${p.paddingY} sv-align-${p.align} ${selected ? 'sv-selected' : ''}`}
+      className={`sv-section sv-pad-${p.paddingY} sv-align-${p.align} ${p.width === 'narrow' ? 'sv-narrow' : ''} ${selected ? 'sv-selected' : ''}`}
       style={style}
       data-sv-id={section.id}
       onClick={edit ? (e) => { e.stopPropagation(); edit.onSelect({ kind: 'section', id: section.id }) } : undefined}
     >
       {selected && <span className="sv-tag">Section</span>}
       {selected && edit.Handle && <edit.Handle kind="section" id={section.id} label="section" />}
-      <div className={`sv-grid sv-cols-${p.columns}`}>
-        {section.blocks.map((block) => (
-          <Block key={block.id} block={block} edit={edit} />
-        ))}
-      </div>
+      {split ? (
+        <div className={`sv-grid sv-split ${p.layout === 'splitReverse' ? 'sv-split-rev' : ''}`}>
+          <div className="sv-split-main">
+            {section.blocks.slice(0, -1).map((block) => <Block key={block.id} block={block} edit={edit} />)}
+          </div>
+          <div className="sv-split-side"><Block block={media} edit={edit} /></div>
+        </div>
+      ) : (
+        <div className={`sv-grid sv-cols-${p.columns}`}>
+          {section.blocks.map((block) => (
+            <Block key={block.id} block={block} edit={edit} number={block.type === 'card' ? cards.indexOf(block) + 1 : 0} />
+          ))}
+        </div>
+      )}
     </section>
   )
 }
 
-function Block({ block, edit }) {
+function Block({ block, edit, number = 0 }) {
   const def = blockTypes[block.type]
   if (!def) return null
   const selected = isSel(edit, 'block', block.id)
@@ -110,7 +124,7 @@ function Block({ block, edit }) {
       break
     }
     case 'text':
-      body = <div className={`sv-align-${p.align}`}>{text('text', 'p', { className: 'sv-text', multiline: true })}</div>
+      body = <div className={`sv-align-${p.align}`}>{text('text', 'p', { className: `sv-text sv-text-${p.style || 'normal'}`, multiline: true })}</div>
       break
     case 'image':
       body = p.src ? (
@@ -134,7 +148,8 @@ function Block({ block, edit }) {
       break
     case 'card':
       body = (
-        <div className="sv-card">
+        <div className={`sv-card sv-card-${p.variant || 'soft'}`}>
+          {p.variant === 'numbered' && <span className="sv-card-num">{String(number || 1).padStart(2, '0')}</span>}
           {p.src && <img className="sv-image sv-rounded" src={safeUrl(p.src)} alt="" loading="lazy" />}
           {text('title', 'h3', { className: 'sv-card-title' })}
           {text('text', 'p', { className: 'sv-text', multiline: true })}

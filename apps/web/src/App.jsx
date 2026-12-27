@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import SiteDetails from './pages/SiteDetails.jsx'
 import Editor from './editor/Editor.jsx'
 import Landing from './pages/Landing.jsx'
+import DevCompare from './pages/DevCompare.jsx'
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
           <Route path="/sites/:id/edit" element={<RequireAuth><Editor /></RequireAuth>} />
           <Route path="/sites/:id" element={<RequireAuth><SiteDetails /></RequireAuth>} />
+          {import.meta.env.DEV && <Route path="/dev/compare" element={<DevCompare />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

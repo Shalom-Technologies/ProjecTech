@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Upload } from 'lucide-react'
 import { blockTypes, themePresets, FONTS, SOCIAL_KINDS, parseYouTubeId } from '@sitebuilder/schema'
+import AskAi from './AskAi.jsx'
 import { Field, TextField, AreaField, SelectField, ColorField, AlignField, StringList, RecordList } from './fields.jsx'
 
 const FONT_OPTIONS = FONTS.map((f) => [f.name, `${f.name} (${f.kind})`])
@@ -42,7 +43,7 @@ function SiteSettings({ content, page, actions }) {
       <div className="themes" role="group" aria-label="Themes">
         {Object.entries(themePresets).map(([id, t]) => (
           <button key={id} type="button" className="theme-btn" style={id === active ? { borderColor: 'var(--primary)', boxShadow: '0 0 0 1px var(--primary)' } : undefined} onClick={() => actions.applyTheme(t)}>
-            <span className="dots">{[t.colors.primary, t.colors.background, t.colors.text].map((c) => <i key={c} style={{ background: c }} />)}</span>
+            <span className="dots">{[t.colors.primary, t.colors.background, t.colors.text].map((c, i) => <i key={i} style={{ background: c }} />)}</span>
             {t.label}
           </button>
         ))}
@@ -56,13 +57,14 @@ function SiteSettings({ content, page, actions }) {
   )
 }
 
-function SectionProps({ section, actions, media, onUpload, uploading }) {
+function SectionProps({ section, actions, media, onUpload, uploading, siteId, pageTitle }) {
   const sel = { kind: 'section', id: section.id }
   const p = section.props
   const set = (patch) => actions.setProps(sel, patch)
   return (
     <>
       <h4>Section</h4>
+      <AskAi siteId={siteId} mode="edit" section={section} pageTitle={pageTitle} onApply={actions.replaceSection} />
       <Field label="Background">
         <div className="color-row">
           <input type="color" value={p.background && p.background !== 'primary' ? p.background : '#ffffff'} onChange={(e) => set({ background: e.target.value })} aria-label="Background colour" />
@@ -79,6 +81,10 @@ function SectionProps({ section, actions, media, onUpload, uploading }) {
           <input type="range" min="0" max="80" step="5" value={p.overlay || 0} onChange={(e) => set({ overlay: Number(e.target.value) })} />
         </Field>
       )}
+      <SelectField label="Layout" value={p.layout || 'stack'} onChange={(v) => set({ layout: v })}
+        options={[['stack', 'Stacked'], ['split', 'Text left, image or video right'], ['splitReverse', 'Image or video left, text right']]} />
+      {(p.layout === 'split' || p.layout === 'splitReverse') && <p className="muted">The last block in the section goes beside the others. Put an image or video last.</p>}
+      <SelectField label="Width" value={p.width || 'normal'} onChange={(v) => set({ width: v })} options={[['normal', 'Normal'], ['narrow', 'Narrow (good for a big statement)']]} />
       <SelectField label="Spacing" value={p.paddingY || 'l'} onChange={(v) => set({ paddingY: v })}
         options={[['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']]} />
       <SelectField label="Columns" value={String(p.columns || 1)} onChange={(v) => set({ columns: Number(v) })}
@@ -106,6 +112,8 @@ function BlockProps({ block, actions, media, onUpload, uploading }) {
       {block.type === 'text' && (
         <>
           <AreaField label="Text" rows={6} value={p.text} max={5000} onChange={(v) => set({ text: v })} />
+          <SelectField label="Style" value={p.style || 'normal'} onChange={(v) => set({ style: v })}
+            options={[['normal', 'Normal'], ['lead', 'Larger intro'], ['kicker', 'Small label (above a heading)'], ['statement', 'Big statement']]} />
           <AlignField value={p.align} onChange={(v) => set({ align: v })} />
         </>
       )}
@@ -128,6 +136,8 @@ function BlockProps({ block, actions, media, onUpload, uploading }) {
         <>
           <TextField label="Title" value={p.title} max={120} onChange={(v) => set({ title: v })} />
           <AreaField label="Text" rows={4} value={p.text} max={1000} onChange={(v) => set({ text: v })} />
+          <SelectField label="Style" value={p.variant || 'soft'} onChange={(v) => set({ variant: v })}
+            options={[['soft', 'Soft box'], ['outlined', 'Outlined'], ['plain', 'Plain'], ['numbered', 'Numbered step'], ['accent', 'Filled with main colour']]} />
           {imagePicker('src')}
         </>
       )}
@@ -192,10 +202,10 @@ function BlockProps({ block, actions, media, onUpload, uploading }) {
   )
 }
 
-export default function Properties({ editor, media, onUpload, uploading }) {
+export default function Properties({ editor, media, onUpload, uploading, siteId }) {
   const { content, page, selected, selection, actions } = editor
   let body
-  if (selection?.kind === 'section' && selected?.section) body = <SectionProps section={selected.section} actions={actions} media={media} onUpload={onUpload} uploading={uploading} />
+  if (selection?.kind === 'section' && selected?.section) body = <SectionProps section={selected.section} actions={actions} media={media} onUpload={onUpload} uploading={uploading} siteId={siteId} pageTitle={page.title} />
   else if (selection?.kind === 'block' && selected?.block) body = <BlockProps block={selected.block} actions={actions} media={media} onUpload={onUpload} uploading={uploading} />
   else body = <SiteSettings content={content} page={page} actions={actions} />
   return <aside className="ed-panel r" aria-label="Properties">{body}</aside>

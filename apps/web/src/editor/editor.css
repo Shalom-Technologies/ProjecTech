@@ -78,3 +78,12 @@
 .theme-btn .dots { display: flex; }
 .theme-btn .dots i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--surface); margin-right: -6px; }
 .ol-group { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+
+/* Ask AI */
+.ask-ai { display: grid; gap: 8px; margin: 4px 0 16px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); }
+.ask-ai label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; }
+.ask-ai label span { display: inline-flex; align-items: center; gap: 6px; }
+.ask-ai textarea { resize: vertical; margin: 0; }
+.ask-ai small { line-height: 1.4; }
+.ask-err { color: var(--danger); }
+.ask-done { color: var(--primary); }

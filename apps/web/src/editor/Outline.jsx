@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { ArrowUp, ArrowDown, Copy, Trash2, Plus, FileText } from 'lucide-react'
 import { blockTypes, sectionPresets } from '@sitebuilder/schema'
 import { LibraryItem } from './DragHandle.jsx'
+import AskAi from './AskAi.jsx'
 
 function Row({ depth, label, selected, onClick, actions, sel }) {
   return (
@@ -24,7 +25,7 @@ const preview = (b) => {
   return `${blockTypes[b.type].label}${t ? ': ' + t.slice(0, 22) : ''}`
 }
 
-export default function Outline({ editor, limits }) {
+export default function Outline({ editor, limits, siteId }) {
   const { content, page, selection, actions } = editor
   const atPageLimit = limits && content.pages.length >= limits.pages
   const isSel = (kind, id) => selection?.kind === kind && selection.id === id
@@ -61,6 +62,7 @@ export default function Outline({ editor, limits }) {
 
       <details className="ol-add" open>
         <summary><Plus size={14} /> Add section</summary>
+        <AskAi siteId={siteId} mode="new" pageTitle={page.title} onApply={actions.insertSectionObject} />
         <div>
           {[...new Set(Object.values(sectionPresets).map((p) => p.group))].map((group) => (
             <Fragment key={group}>

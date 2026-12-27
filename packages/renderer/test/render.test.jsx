@@ -119,3 +119,32 @@ describe('new blocks and section options', () => {
     expect(view(site)).not.toContain('javascript:')
   })
 })
+
+describe('layout variety', () => {
+  const html = (sections) => {
+    const site = createBlankSite('L')
+    site.pages[0].sections = sections
+    return renderToStaticMarkup(<SiteView site={site} pageId={site.pages[0].id} />)
+  }
+
+  it('puts the last block beside the rest in a split layout', () => {
+    const s = createSection('split')
+    s.blocks.at(-1).props.src = '/api/media/pic'
+    const out = html([s])
+    expect(out).toContain('sv-split-main')
+    expect(out).toContain('sv-split-side')
+    expect(html([{ ...s, props: { ...s.props, layout: 'splitReverse' } }])).toContain('sv-split-rev')
+  })
+
+  it('falls back to a plain stack when there is no picture yet', () => {
+    expect(html([createSection('split')])).not.toContain('sv-split-main')
+  })
+
+  it('numbers steps, styles text and narrows sections', () => {
+    const out = html([createSection('steps'), createSection('statement')])
+    expect(out).toContain('>01<')
+    expect(out).toContain('>03<')
+    expect(out).toContain('sv-text-statement')
+    expect(out).toContain('sv-narrow')
+  })
+})
