@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
 import { siteSchema, createBlankSite } from '@sitebuilder/schema'
 import auth from './routes/auth.js'
+import sites from './routes/sites.js'
+import media from './routes/media.js'
 
 const app = new Hono()
 
@@ -11,8 +13,11 @@ app.use('/api/*', async (c, next) => {
     if (origin && origin !== new URL(c.req.url).origin && origin !== c.env.APP_URL) {
       return c.json({ error: 'Forbidden' }, 403)
     }
-    if (!c.req.header('content-type')?.includes('application/json')) {
-      return c.json({ error: 'Content-Type must be application/json' }, 415)
+    // Image uploads send raw bytes; everything else must be JSON.
+    const isUpload = c.req.method === 'POST' && /^\/api\/sites\/[^/]+\/media$/.test(c.req.path)
+    const type = c.req.header('content-type') || ''
+    if (isUpload ? !type.startsWith('image/') : !type.includes('application/json')) {
+      return c.json({ error: isUpload ? 'Upload an image file' : 'Content-Type must be application/json' }, 415)
     }
   }
   await next()
@@ -21,6 +26,8 @@ app.use('/api/*', async (c, next) => {
 app.get('/api/health', (c) => c.json({ ok: true, service: 'projectech-api' }))
 
 app.route('/api/auth', auth)
+app.route('/api/sites', sites)
+app.route('/api/media', media)
 
 // Returns a valid blank site, proving the shared schema works in the Worker.
 app.get('/api/sample-site', (c) => c.json(siteSchema.parse(createBlankSite('Sample'))))

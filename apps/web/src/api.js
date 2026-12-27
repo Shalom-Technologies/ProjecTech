@@ -21,3 +21,16 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (!res.ok) throw new Error(data.error || 'Something went wrong')
   return data
 }
+
+// Uploads one image file as the raw request body.
+export async function uploadImage(path, file) {
+  const res = await fetch(`/api${path}?name=${encodeURIComponent(file.name)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    credentials: 'same-origin',
+    body: file,
+  }).catch(() => { throw new Error('Cannot reach the server. Check your connection and try again.') })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'Upload failed')
+  return data
+}

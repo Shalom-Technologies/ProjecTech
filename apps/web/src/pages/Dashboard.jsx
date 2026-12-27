@@ -1,15 +1,29 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Plus, Trash2 } from 'lucide-react'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import Logo from '../components/Logo.jsx'
+import { timeAgo } from '../components/format.js'
 import '../styles/dashboard.css'
 
 export default function Dashboard() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [msg, setMsg] = useState('')
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [name, setName] = useState('')
+
+  const load = useCallback(async () => {
+    try {
+      setData(await api('/sites'))
+    } catch (e) {
+      setError(e.message)
+    }
+  }, [])
+  useEffect(() => { load() }, [load])
 
   const resend = async () => {
     try {
@@ -19,6 +33,29 @@ export default function Dashboard() {
       setMsg(e.message)
     }
   }
+
+  const create = async (e) => {
+    e.preventDefault()
+    setError('')
+    try {
+      const { site } = await api('/sites', { method: 'POST', body: { name } })
+      navigate(`/sites/${site.id}`)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const remove = async (site) => {
+    if (!window.confirm(`Delete "${site.name}" and all its images? This cannot be undone.`)) return
+    try {
+      await api(`/sites/${site.id}`, { method: 'DELETE' })
+      load()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const atLimit = data && data.usage.sites >= data.usage.limits.sites
 
   return (
     <div className="dash">
@@ -31,7 +68,7 @@ export default function Dashboard() {
       </header>
       <main className="dash-main">
         <h1>Hi, {user.name}</h1>
-        <p className="dash-sub">Welcome to ProjecTech. This is where your websites will live.</p>
+        <p className="dash-sub">Welcome to ProjecTech. This is where your websites live.</p>
 
         {!user.emailVerified && (
           <div className="alert alert-info dash-verify">
@@ -40,13 +77,48 @@ export default function Dashboard() {
             {msg && <span>{msg}</span>}
           </div>
         )}
+        {error && <p role="alert" className="alert alert-error">{error}</p>}
 
-        <h2 className="dash-h2">My sites</h2>
-        <div className="dash-empty">
-          <span className="dash-plus"><Plus size={26} /></span>
-          <h3>No sites yet</h3>
-          <p>Creating sites is coming soon. You're all set up and ready.</p>
+        <div className="dash-head">
+          <h2 className="dash-h2">My sites</h2>
+          {data && <small className="dash-count">{data.usage.sites} of {data.usage.limits.sites} used ({data.usage.plan} plan)</small>}
         </div>
+
+        {data && data.sites.length === 0 && !creating && (
+          <div className="dash-empty">
+            <button className="dash-plus" aria-label="New site" onClick={() => setCreating(true)}><Plus size={26} /></button>
+            <h3>No sites yet</h3>
+            <p>Create your first site to get started.</p>
+          </div>
+        )}
+
+        <div className="dash-grid">
+          {data?.sites.map((s) => (
+            <div className="dash-card" key={s.id}>
+              <Link to={`/sites/${s.id}`} className="dash-card-main">
+                <h3>{s.name}</h3>
+                <small>{s.subdomain}.projectech.dev</small>
+                <small>Edited {timeAgo(s.updatedAt)}</small>
+              </Link>
+              <button className="icon-btn" aria-label={`Delete ${s.name}`} onClick={() => remove(s)}><Trash2 size={16} /></button>
+            </div>
+          ))}
+        </div>
+
+        {creating ? (
+          <form className="dash-new" onSubmit={create}>
+            <label className="field">Site name
+              <input className="input" autoFocus required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Kahawa Corner" />
+            </label>
+            <button className="btn btn-primary">Create site</button>
+            <button type="button" className="btn" onClick={() => setCreating(false)}>Cancel</button>
+          </form>
+        ) : (
+          <button className="btn btn-primary" disabled={!data || atLimit} onClick={() => setCreating(true)}>
+            <Plus size={16} /> New site
+          </button>
+        )}
+        {atLimit && <p className="dash-limit">Your plan includes {data.usage.limits.sites} site{data.usage.limits.sites === 1 ? '' : 's'}. Upgrading will be available soon.</p>}
       </main>
     </div>
   )
