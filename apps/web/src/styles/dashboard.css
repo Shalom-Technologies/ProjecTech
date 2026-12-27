@@ -72,3 +72,18 @@
 .dash-live, .dash-draft { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-right: 4px; }
 .dash-live { background: #dcfce7; color: #166534; }
 .dash-draft { background: var(--surface2, #eef2f7); color: var(--muted, #64748b); }
+
+.plans-link { color: inherit; font-weight: 600; text-decoration: underline; }
+.pl-meter { margin: 12px 0; font-size: 14px; }
+.pl-meter > div:first-child { display: flex; justify-content: space-between; gap: 12px; }
+.pl-bar { height: 8px; border-radius: 99px; background: var(--surface2, #eef2f7); overflow: hidden; margin-top: 5px; }
+.pl-bar i { display: block; height: 100%; background: var(--primary, #2563eb); border-radius: 99px; }
+.pl-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0; }
+.pl-plan { border: 2px solid var(--border, #e2e8f0); border-radius: 16px; padding: 22px; display: grid; gap: 12px; align-content: start; background: var(--surface, #fff); }
+.pl-plan.current { border-color: var(--primary, #2563eb); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.pl-plan h3 { margin: 0; }
+.pl-price { font: 700 28px var(--font-head, inherit); }
+.pl-price small { font: 400 14px var(--font-body, inherit); color: var(--muted, #64748b); }
+.pl-plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
+.pl-plan li { display: flex; gap: 8px; align-items: flex-start; }
+.pl-plan li svg { flex: none; margin-top: 3px; color: var(--primary, #2563eb); }

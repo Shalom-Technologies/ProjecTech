@@ -1,4 +1,5 @@
 import { BADGE_MARKER, badgeHtml, robotsTxt, sitemapXml } from '@sitebuilder/renderer/document'
+import { getPlan } from '@sitebuilder/schema'
 import { isValidSubdomain } from './slug.js'
 
 // Visitors' requests to name.projectech.dev. Returns a Response, or null to let the normal app handle the request.
@@ -72,6 +73,6 @@ export async function serveSite(request, env, sub) {
   if (!page) return notFound(local, request.method)
 
   // The free plan shows a small "Made with" badge. It is added here, not stored, so changing plan applies at once.
-  const html = page.html.replace(BADGE_MARKER, site.plan === 'free' || !site.plan ? badgeHtml(env.APP_URL?.startsWith('http://localhost') ? 'https://projectech.dev' : env.APP_URL || 'https://projectech.dev') : '')
+  const html = page.html.replace(BADGE_MARKER, getPlan(site.plan).badge ? badgeHtml(env.APP_URL?.startsWith('http://localhost') ? 'https://projectech.dev' : env.APP_URL || 'https://projectech.dev') : '')
   return send(html, 'text/html; charset=utf-8')
 }

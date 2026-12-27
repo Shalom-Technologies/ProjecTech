@@ -7,6 +7,7 @@ export * from './fonts.js'
 export * from './themes.js'
 export * from './templates.js'
 export * from './ai.js'
+export * from './plans.js'
 
 // Every element on a page is a block. Blocks live inside sections.
 // `props` is free-form per block type; typed per-type schemas arrive in Phase 8.

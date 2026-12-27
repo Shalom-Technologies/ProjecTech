@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { LayoutTemplate, MousePointerClick, Globe, MessageCircle, Mail, BarChart3, ArrowRight, Check } from 'lucide-react'
+import { PLANS, PLAN_ORDER, planFeatures } from '@sitebuilder/schema'
 import Logo from '../components/Logo.jsx'
 import { useAuth } from '../auth.jsx'
 import '../styles/landing.css'
@@ -37,12 +38,8 @@ const tiles = [
   [BarChart3, '#7c3aed', 'Visitor stats', 'See how many people look at your site and where they come from.'],
 ]
 
-// Prices are placeholders until billing is built (Phase 11).
-const plans = [
-  ['Free', 'KES 0', 'forever', ['1 page', 'Free subdomain', 'WhatsApp button and contact form'], false],
-  ['Starter', 'KES 650', 'per month', ['Your own domain', 'Up to 10 pages', 'No ProjecTech badge', 'Visitor stats'], true],
-  ['Pro', 'KES 1,550', 'per month', ['Several sites', 'More assistant credits', 'Priority support'], false],
-]
+// Shown from the shared plan definitions, so the numbers here always match what the app enforces.
+const plans = PLAN_ORDER.map((key) => [PLANS[key].name, PLANS[key].priceKes === 0 ? 'KES 0' : `KES ${PLANS[key].priceKes.toLocaleString()}`, PLANS[key].priceKes === 0 ? 'forever' : 'per month', planFeatures(key), key === 'starter'])
 
 export default function Landing() {
   const { user } = useAuth()

@@ -114,7 +114,10 @@ sites.put('/:id', async (c) => {
     return c.json({ error: 'This site is too large to save', code: 'too_large' }, 413)
   }
   const limits = planFor(c.get('user'))
-  if (data.content.pages.length > limits.pages) {
+  // Over the limit is fine if the site already was (for example after a downgrade): never lock existing work.
+  // What is blocked is adding more pages than the plan allows.
+  const before = JSON.parse(row.content).pages?.length || 1
+  if (data.content.pages.length > limits.pages && data.content.pages.length > before) {
     return c.json({ error: `Your ${c.get('user').plan} plan allows ${limits.pages} page${limits.pages === 1 ? '' : 's'} per site. Upgrade to add more.`, code: 'page_limit' }, 403)
   }
   const t = now()

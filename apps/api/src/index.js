@@ -4,6 +4,7 @@ import auth from './routes/auth.js'
 import sites from './routes/sites.js'
 import media from './routes/media.js'
 import ai from './routes/ai.js'
+import plan from './routes/plan.js'
 import { subdomainOf, serveSite } from './lib/serve.js'
 
 const app = new Hono()
@@ -31,6 +32,7 @@ app.route('/api/auth', auth)
 app.route('/api/sites', sites)
 app.route('/api/media', media)
 app.route('/api/ai', ai)
+app.route('/api/plan', plan)
 
 // Returns a valid blank site, proving the shared schema works in the Worker.
 app.get('/api/sample-site', (c) => c.json(siteSchema.parse(createBlankSite('Sample'))))

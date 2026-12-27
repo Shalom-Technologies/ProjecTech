@@ -7,6 +7,7 @@ import { templates, createSiteFromTemplate } from '@sitebuilder/schema'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import Logo from '../components/Logo.jsx'
+import PlansLink from '../components/PlansLink.jsx'
 import { timeAgo } from '../components/format.js'
 import '../styles/dashboard.css'
 
@@ -16,6 +17,7 @@ export default function Dashboard() {
   const [msg, setMsg] = useState('')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [errorCode, setErrorCode] = useState('')
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
   const [templateId, setTemplateId] = useState('ai')
@@ -45,6 +47,7 @@ export default function Dashboard() {
   const create = async (e) => {
     e.preventDefault()
     setError('')
+    setErrorCode('')
     setBusy(true)
     const withAi = templateId === 'ai'
     try {
@@ -53,6 +56,7 @@ export default function Dashboard() {
       navigate(withAi ? `/sites/${site.id}/edit` : `/sites/${site.id}`)
     } catch (err) {
       setError(err.message)
+      setErrorCode(err.code || '')
       setBusy(false)
     }
   }
@@ -75,6 +79,7 @@ export default function Dashboard() {
         <Logo to="/dashboard" />
         <div className="dash-bar-r">
           <span>{user.email}</span>
+          <Link to="/plans" className="btn">{data?.usage?.plan ? `${data.usage.plan[0].toUpperCase()}${data.usage.plan.slice(1)} plan` : 'Plans'}</Link>
           <button className="btn" onClick={async () => { await logout(); navigate('/login') }}>Log out</button>
         </div>
       </header>
@@ -89,7 +94,7 @@ export default function Dashboard() {
             {msg && <span>{msg}</span>}
           </div>
         )}
-        {error && <p role="alert" className="alert alert-error">{error}</p>}
+        {error && <p role="alert" className="alert alert-error">{error}<PlansLink code={errorCode} /></p>}
 
         <div className="dash-head">
           <h2 className="dash-h2">My sites</h2>

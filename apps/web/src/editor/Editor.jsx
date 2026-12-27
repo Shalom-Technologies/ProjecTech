@@ -10,6 +10,7 @@ import { computeDrop } from './dnd.js'
 import DragHandle from './DragHandle.jsx'
 import Outline from './Outline.jsx'
 import Properties from './Properties.jsx'
+import PlansLink from '../components/PlansLink.jsx'
 import './editor.css'
 
 const DEVICES = { desktop: ['Desktop', Monitor, 1100], tablet: ['Tablet', Tablet, 768], mobile: ['Mobile', Smartphone, 390] }
@@ -35,6 +36,7 @@ function EditorInner({ siteId, site, limits }) {
   const { content, page, selection, dirty, canUndo, canRedo, actions } = editor
   const [status, setStatus] = useState('All changes saved')
   const [error, setError] = useState('')
+  const [errorCode, setErrorCode] = useState('')
   const [conflict, setConflict] = useState(false)
   const [media, setMedia] = useState([])
   const [uploading, setUploading] = useState(false)
@@ -90,6 +92,7 @@ function EditorInner({ siteId, site, limits }) {
       } else {
         // A real rejection (too large, page limit...). Show it and wait for the next change.
         setError(e.message)
+        setErrorCode(e.code || '')
         setStatus('Not saved')
       }
     }
@@ -248,7 +251,7 @@ function EditorInner({ siteId, site, limits }) {
         <b>{site.name}</b>
         <span className="ed-state" role="status">{status}</span>
         <span className="ed-sp" />
-        {error && <span className="ed-error" role="alert">{error}</span>}
+        {error && <span className="ed-error" role="alert">{error}<PlansLink code={errorCode} /></span>}
         <div className="seg" role="group" aria-label="Preview size">
           {Object.entries(DEVICES).map(([key, [label, Icon]]) => (
             <button key={key} className={key === device ? 'on' : ''} aria-label={`${label} preview`} aria-pressed={key === device} title={label} onClick={() => setDevice(key)}><Icon size={16} /></button>
