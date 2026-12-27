@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
-import { Card, useSubmit, field, Error } from './Form.jsx'
+import { Card, useSubmit, Error } from './Form.jsx'
 
 export default function ForgotPassword() {
   const [sent, setSent] = useState(false)
@@ -15,9 +15,9 @@ export default function ForgotPassword() {
         <p>If an account exists for that email, we have sent a reset link. It works for 1 hour.</p>
       ) : (
         <form onSubmit={submit}>
-          <label>Email<input name="email" type="email" required style={field} /></label>
+          <label className="field">Email<input name="email" type="email" required className="input" /></label>
           <Error text={error} />
-          <button disabled={busy}>Send reset link</button>
+          <button className="btn btn-primary btn-lg btn-block" disabled={busy}>Send reset link</button>
         </form>
       )}
       <p><Link to="/login">Back to log in</Link></p>

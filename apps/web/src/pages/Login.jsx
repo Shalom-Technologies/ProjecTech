@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
-import { Card, useSubmit, field, Error } from './Form.jsx'
+import { Card, useSubmit, Error } from './Form.jsx'
 
 export default function Login() {
   const { login } = useAuth()
@@ -12,10 +12,10 @@ export default function Login() {
   return (
     <Card title="Log in">
       <form onSubmit={submit}>
-        <label>Email<input name="email" type="email" required style={field} autoComplete="email" /></label>
-        <label>Password<input name="password" type="password" required style={field} autoComplete="current-password" /></label>
+        <label className="field">Email<input name="email" type="email" required className="input" autoComplete="email" /></label>
+        <label className="field">Password<input name="password" type="password" required className="input" autoComplete="current-password" /></label>
         <Error text={error} />
-        <button disabled={busy}>{busy ? 'Logging in...' : 'Log in'}</button>
+        <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? 'Logging in...' : 'Log in'}</button>
       </form>
       <p><Link to="/forgot-password">Forgot your password?</Link></p>
       <p>New here? <Link to="/signup">Create an account</Link></p>

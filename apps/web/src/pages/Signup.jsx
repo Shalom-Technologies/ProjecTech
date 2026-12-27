@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
-import { Card, useSubmit, field, Error } from './Form.jsx'
+import { Card, useSubmit, Error } from './Form.jsx'
 
 export default function Signup() {
   const { signup } = useAuth()
@@ -12,11 +12,11 @@ export default function Signup() {
   return (
     <Card title="Create your account">
       <form onSubmit={submit}>
-        <label>Name<input name="name" required style={field} autoComplete="name" /></label>
-        <label>Email<input name="email" type="email" required style={field} autoComplete="email" /></label>
-        <label>Password (8+ characters)<input name="password" type="password" required minLength={8} style={field} autoComplete="new-password" /></label>
+        <label className="field">Name<input name="name" required className="input" autoComplete="name" /></label>
+        <label className="field">Email<input name="email" type="email" required className="input" autoComplete="email" /></label>
+        <label className="field">Password (8+ characters)<input name="password" type="password" required minLength={8} className="input" autoComplete="new-password" /></label>
         <Error text={error} />
-        <button disabled={busy}>{busy ? 'Creating...' : 'Sign up'}</button>
+        <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? 'Creating...' : 'Sign up'}</button>
       </form>
       <p>Already have an account? <Link to="/login">Log in</Link></p>
     </Card>
