@@ -1,11 +1,26 @@
 import { Hono } from 'hono'
-import { cors } from 'hono/cors'
 import { siteSchema, createBlankSite } from '@sitebuilder/schema'
+import auth from './routes/auth.js'
 
 const app = new Hono()
-app.use('/api/*', cors())
+
+// Cookie auth is same-site only (no CORS). Reject cross-site writes and non-JSON bodies.
+app.use('/api/*', async (c, next) => {
+  if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+    const origin = c.req.header('origin')
+    if (origin && origin !== new URL(c.req.url).origin && origin !== c.env.APP_URL) {
+      return c.json({ error: 'Forbidden' }, 403)
+    }
+    if (!c.req.header('content-type')?.includes('application/json')) {
+      return c.json({ error: 'Content-Type must be application/json' }, 415)
+    }
+  }
+  await next()
+})
 
 app.get('/api/health', (c) => c.json({ ok: true, service: 'projectech-api' }))
+
+app.route('/api/auth', auth)
 
 // Returns a valid blank site, proving the shared schema works in the Worker.
 app.get('/api/sample-site', (c) => c.json(siteSchema.parse(createBlankSite('Sample'))))

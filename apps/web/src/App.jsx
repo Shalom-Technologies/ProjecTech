@@ -1,23 +1,26 @@
-import { useEffect, useState } from 'react'
-import { createBlankSite } from '@sitebuilder/schema'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider, RequireAuth } from './auth.jsx'
+import Signup from './pages/Signup.jsx'
+import Login from './pages/Login.jsx'
+import ForgotPassword from './pages/ForgotPassword.jsx'
+import ResetPassword from './pages/ResetPassword.jsx'
+import VerifyEmail from './pages/VerifyEmail.jsx'
+import Dashboard from './pages/Dashboard.jsx'
 
 export default function App() {
-  const [api, setApi] = useState('checking...')
-  const site = createBlankSite('My first site')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((d) => setApi(d.ok ? 'connected' : 'error'))
-      .catch(() => setApi('not running'))
-  }, [])
-
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: 32 }}>
-      <h1>Site Builder</h1>
-      <p>Frontend: running</p>
-      <p>API: {api}</p>
-      <p>Schema: blank site "{site.name}" with {site.pages.length} page(s)</p>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }

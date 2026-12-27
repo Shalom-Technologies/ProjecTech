@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@sitebuilder/schema": "^0.1.0",
-    "hono": "^5.0.4"
+    "hono": "^5.0.4",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "wrangler": "^4.176.1"

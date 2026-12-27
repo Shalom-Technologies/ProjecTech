@@ -14,3 +14,12 @@ id = "720d6713ea8d4936af6d1bfe2989b0a5"
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "projectech-media"
+
+[vars]
+APP_URL = "http://localhost:5173"
+EMAIL_FROM = "ProjecTech <noreply@projectech.dev>"
+
+# Fixed port: the web app's dev proxy expects 8787. If it's taken, fail instead of moving.
+[dev]
+ip = "127.0.0.1"
+port = 8787
