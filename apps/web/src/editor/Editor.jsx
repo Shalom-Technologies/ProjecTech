@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DndContext, DragOverlay, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core'
-import { ArrowLeft, Moon, Sun, Undo2, Redo2, Monitor, Tablet, Smartphone, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Moon, Sun, Undo2, Redo2, Monitor, Tablet, Smartphone, ExternalLink, Inbox } from 'lucide-react'
 import { SiteView } from '@sitebuilder/renderer'
 import '@sitebuilder/renderer/site.css'
 import { api, uploadImage } from '../api.js'
@@ -263,6 +263,7 @@ function EditorInner({ siteId, site, limits }) {
           {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
         </button>
         <button className="btn btn-sm" disabled={!dirty} onClick={() => { live.current.fails = 0; saveNow() }}>Save now</button>
+        <Link className="btn btn-sm ed-live" to={`/sites/${siteId}/activity`} title="Messages and visits" aria-label="Messages and visits"><Inbox size={15} /></Link>
         {pub.published && <a className="btn btn-sm ed-live" href={pub.url} target="_blank" rel="noreferrer" title="Open your live site">View site <ExternalLink size={13} /></a>}
         <button className="btn btn-primary btn-sm" disabled={publishing || (pub.published && !behind && !dirty)} onClick={publish}>
           {publishing ? 'Publishing...' : !pub.published ? 'Publish' : behind || dirty ? 'Publish changes' : 'Published'}

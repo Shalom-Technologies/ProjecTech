@@ -117,3 +117,14 @@
 .sv-card-num { font: 700 38px var(--sv-font-heading); color: var(--sv-primary); line-height: 1; }
 .sv-section[data-bg='primary'] .sv-card-num { color: inherit; }
 .sv-card-numbered { background: transparent; padding: 0; gap: 10px; border-top: 3px solid var(--sv-primary); padding-top: 18px; }
+
+/* Contact form */
+.sv-form { display: grid; gap: 14px; max-width: 520px; margin: 0 auto; text-align: left; }
+.sv-form label { display: grid; gap: 6px; font-size: .9em; font-weight: 600; }
+.sv-form input, .sv-form textarea { font: inherit; font-weight: 400; padding: 11px 13px; border-radius: 10px; border: 1.5px solid color-mix(in srgb, currentColor 25%, transparent); background: #fff; color: #111827; width: 100%; box-sizing: border-box; }
+.sv-form textarea { resize: vertical; }
+.sv-form input::placeholder, .sv-form textarea::placeholder { color: #6b7280; }
+.sv-form input:focus-visible, .sv-form textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--sv-primary) 55%, transparent); outline-offset: 1px; border-color: var(--sv-primary); }
+.sv-form button { font: inherit; font-weight: 600; cursor: pointer; justify-self: start; }
+.sv-form button:disabled, .sv-form input:disabled, .sv-form textarea:disabled { cursor: default; }
+.sv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

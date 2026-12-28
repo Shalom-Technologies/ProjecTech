@@ -9,18 +9,21 @@ export const PLANS = {
     key: 'free', name: 'Free', priceKes: 0, priceUsd: 0,
     sites: 1, pages: 1, storageBytes: 25 * MB, maxImageBytes: 3 * MB,
     ai: { generate: 1, edit: 10 },
+    forms: 20, analytics: false,
     badge: true, customDomain: false,
   },
   starter: {
     key: 'starter', name: 'Starter', priceKes: 650, priceUsd: 5,
     sites: 3, pages: 10, storageBytes: 1024 * MB, maxImageBytes: 8 * MB,
     ai: { generate: 10, edit: 200 },
+    forms: 500, analytics: true,
     badge: false, customDomain: true,
   },
   pro: {
     key: 'pro', name: 'Pro', priceKes: 1550, priceUsd: 12,
     sites: 10, pages: 30, storageBytes: 5120 * MB, maxImageBytes: 10 * MB,
     ai: { generate: 30, edit: 600 },
+    forms: 3000, analytics: true,
     badge: false, customDomain: true,
   },
 }
@@ -39,5 +42,7 @@ export function planFeatures(key) {
     p.badge ? 'A small "Made with ProjecTech" badge' : 'No ProjecTech badge',
     `${n(p.ai.generate, 'AI-built site')} and ${n(p.ai.edit, 'AI edit')} a month`,
     `${size(p.storageBytes)} of images`,
-  ]
+    `${p.forms.toLocaleString()} contact-form messages a month`,
+    p.analytics ? 'Visitor stats' : null,
+  ].filter(Boolean)
 }

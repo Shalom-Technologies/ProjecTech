@@ -126,6 +126,13 @@ function BlockProps({ block, actions, media, onUpload, uploading }) {
           <label className="pf-check"><input type="checkbox" checked={p.rounded} onChange={(e) => set({ rounded: e.target.checked })} /> Rounded corners</label>
         </>
       )}
+      {block.type === 'form' && (
+        <>
+          <TextField label="Button text" value={p.buttonText} max={40} onChange={(v) => set({ buttonText: v })} />
+          <label className="pf-check"><input type="checkbox" checked={p.showPhone} onChange={(e) => set({ showPhone: e.target.checked })} /> Ask for a phone number</label>
+          <p className="muted">Messages arrive in your email and under Messages on your dashboard. The form works once the site is published.</p>
+        </>
+      )}
       {block.type === 'button' && (
         <>
           <TextField label="Button text" value={p.text} max={80} onChange={(v) => set({ text: v })} />

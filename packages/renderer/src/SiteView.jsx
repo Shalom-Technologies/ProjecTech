@@ -235,6 +235,20 @@ function Block({ block, edit, number = 0 }) {
         </div>
       )
       break
+    case 'form':
+      // Published: a plain HTML form posted back to this same site (the page has no scripts). In the editor it is a preview.
+      body = (
+        <form className="sv-form" method="post" action="/_form" onSubmit={edit ? (e) => e.preventDefault() : undefined}>
+          <input type="hidden" name="f" value={block.id} />
+          <div className="sv-hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></div>
+          <label>Your name<input type="text" name="name" required maxLength={100} autoComplete="name" disabled={!!edit} /></label>
+          <label>Email<input type="email" name="email" required maxLength={200} autoComplete="email" disabled={!!edit} /></label>
+          {p.showPhone && <label>Phone (optional)<input type="tel" name="phone" maxLength={40} autoComplete="tel" disabled={!!edit} /></label>}
+          <label>Message<textarea name="message" required maxLength={2000} rows={5} disabled={!!edit} /></label>
+          <button type="submit" className="sv-button sv-button-solid" disabled={!!edit}>{p.buttonText}</button>
+        </form>
+      )
+      break
     case 'spacer':
       body = (
         <div className="sv-spacer" style={{ height: p.height }}>

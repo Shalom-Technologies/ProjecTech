@@ -118,6 +118,7 @@ export default function Dashboard() {
                 <small>Edited {timeAgo(s.updatedAt)}</small>
               </Link>
               {s.published && <a href={s.url} target="_blank" rel="noreferrer" className="dash-card-settings">View live site</a>}
+              <Link to={`/sites/${s.id}/activity`} className="dash-card-settings">Messages and visits{s.unread > 0 && <span className="dash-live"> {s.unread} new</span>}</Link>
               <Link to={`/sites/${s.id}`} className="dash-card-settings">Settings and images</Link>
               <button className="icon-btn" aria-label={`Delete ${s.name}`} onClick={() => remove(s)}><Trash2 size={16} /></button>
             </div>

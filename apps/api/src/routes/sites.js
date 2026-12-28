@@ -6,6 +6,7 @@ import { hit } from '../lib/ratelimit.js'
 import { isValidSubdomain, uniqueSubdomain } from '../lib/slug.js'
 import { sniffImage } from '../lib/images.js'
 import { publishSite, unpublishSite, publicOrigin } from '../lib/publish.js'
+import { liveOrigin, removeHostname } from '../lib/domains.js'
 import { run, AiError, generateSystem, generateUser, GENERATE_MAX_TOKENS } from '../lib/ai.js'
 import { planFor, MAX_CONTENT_BYTES, SNAPSHOT_INTERVAL, MAX_VERSIONS, UPLOADS_PER_HOUR } from '../limits.js'
 
@@ -19,6 +20,7 @@ const summary = (r, c) => ({
   id: r.id, name: r.name, subdomain: r.subdomain, version: r.version, createdAt: r.created_at, updatedAt: r.updated_at,
   published: !!r.published_at, publishedAt: r.published_at || null, publishedVersion: r.published_version || null,
   url: r.published_at ? publicOrigin(c.env, c.req.url, r.subdomain) : null,
+  unread: r.unread || 0,
 })
 
 async function usage(c, user) {
@@ -51,7 +53,7 @@ async function json(c, schema) {
 
 sites.get('/', async (c) => {
   const user = c.get('user')
-  const { results } = await c.env.DB.prepare('SELECT id, name, subdomain, version, created_at, updated_at, published_at, published_version FROM sites WHERE user_id = ? ORDER BY updated_at DESC').bind(user.id).all()
+  const { results } = await c.env.DB.prepare('SELECT id, name, subdomain, version, created_at, updated_at, published_at, published_version, (SELECT COUNT(*) FROM submissions m WHERE m.site_id = sites.id AND m.is_read = 0) AS unread FROM sites WHERE user_id = ? ORDER BY updated_at DESC').bind(user.id).all()
   return c.json({ sites: results.map((r) => summary(r, c)), usage: await usage(c, user) })
 })
 
@@ -162,7 +164,7 @@ sites.patch('/:id', async (c) => {
   }
   // A published site moves to its new address: render it again so its links and previews are right.
   if (row.published_at && subdomain !== row.subdomain) {
-    try { await publishSite(c.env, { ...row, subdomain }, publicOrigin(c.env, c.req.url, subdomain)) } catch (e) { console.error('[publish] re-render failed', e.message) }
+    try { await publishSite(c.env, { ...row, subdomain }, await liveOrigin(c.env, c.req.url, { ...row, subdomain }, c.get('user').plan)) } catch (e) { console.error('[publish] re-render failed', e.message) }
   }
   const fresh = await ownedSite(c)
   return c.json({ site: { ...summary(fresh, c), name, subdomain } })
@@ -180,8 +182,9 @@ sites.post('/:id/publish', async (c) => {
     return c.json({ error: 'You have published a lot in a short time. Please wait a little and try again.' }, 429)
   }
   try {
-    const out = await publishSite(c.env, row, publicOrigin(c.env, c.req.url, row.subdomain))
-    return c.json({ ...out, url: publicOrigin(c.env, c.req.url, row.subdomain) })
+    const origin = await liveOrigin(c.env, c.req.url, row, user.plan)
+    const out = await publishSite(c.env, row, origin)
+    return c.json({ ...out, url: origin })
   } catch (e) {
     return c.json({ error: e.message, code: 'publish_failed' }, 422)
   }
@@ -199,7 +202,10 @@ sites.delete('/:id', async (c) => {
   if (!row) return notFound(c)
   const { results } = await c.env.DB.prepare('SELECT r2_key FROM media WHERE site_id = ?').bind(row.id).all()
   if (results.length) await c.env.MEDIA.delete(results.map((m) => m.r2_key))
-  await c.env.DB.prepare('DELETE FROM sites WHERE id = ?').bind(row.id).run() // media and versions cascade
+  // Release any connected domains at Cloudflare too, so they stop counting toward its free allowance.
+  const { results: doms } = await c.env.DB.prepare('SELECT cf_id FROM domains WHERE site_id = ?').bind(row.id).all()
+  for (const d of doms) { try { await removeHostname(c.env, d) } catch (e) { console.error('[domains] release failed', e.message) } }
+  await c.env.DB.prepare('DELETE FROM sites WHERE id = ?').bind(row.id).run() // media, versions and domains cascade
   return c.json({ ok: true })
 })
 

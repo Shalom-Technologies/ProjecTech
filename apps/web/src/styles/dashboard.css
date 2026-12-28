@@ -87,3 +87,33 @@
 .pl-plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
 .pl-plan li { display: flex; gap: 8px; align-items: flex-start; }
 .pl-plan li svg { flex: none; margin-top: 3px; color: var(--primary, #2563eb); }
+
+.ac-msg { border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+.ac-msg.unread { border-color: var(--primary, #2563eb); background: rgba(37, 99, 235, .05); }
+.ac-msg header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.ac-contact { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0; font-size: 14px; }
+.ac-contact a { display: inline-flex; align-items: center; gap: 5px; }
+.ac-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+.ac-actions { display: flex; gap: 8px; }
+.ac-total { font-size: 18px; margin: 0 0 10px; }
+.ac-chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 6px 0; }
+.ac-chart i { flex: 1; background: var(--primary, #2563eb); border-radius: 3px 3px 0 0; min-height: 2px; opacity: .85; }
+.ac-tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin: 12px 0; }
+.ac-top h4 { margin: 0 0 8px; }
+.ac-top div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--border, #e2e8f0); font-size: 14px; overflow-wrap: anywhere; }
+
+.dm h3 { display: flex; align-items: center; gap: 8px; }
+.dm-form { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 6px; }
+.dm-form input { flex: 1; min-width: 220px; }
+.dm-head { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 4px 0; flex-wrap: wrap; }
+.dm-bad { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fee2e2; color: #991b1b; }
+.dm-spin { animation: dm-spin 1s linear infinite; color: var(--muted, #64748b); }
+@keyframes dm-spin { to { transform: rotate(360deg); } }
+.dm-steps { padding-left: 20px; display: grid; gap: 14px; }
+.dm-table { margin: 10px 0 6px; border-collapse: collapse; width: 100%; max-width: 520px; }
+.dm-table th { text-align: left; font-weight: 600; font-size: 13px; padding: 6px 12px 6px 0; width: 150px; color: var(--muted, #64748b); }
+.dm-table td { padding: 4px 0; }
+.dm-copy { display: inline-flex; align-items: center; gap: 8px; }
+.dm-copy code { background: var(--surface2, #eef2f7); padding: 4px 9px; border-radius: 7px; overflow-wrap: anywhere; }
+.dm-actions { display: flex; gap: 8px; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .dm-spin { animation: none; } }

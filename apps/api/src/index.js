@@ -5,7 +5,9 @@ import sites from './routes/sites.js'
 import media from './routes/media.js'
 import ai from './routes/ai.js'
 import plan from './routes/plan.js'
-import { subdomainOf, serveSite } from './lib/serve.js'
+import insights from './routes/insights.js'
+import domains from './routes/domains.js'
+import { subdomainOf, serveSite, isOwnHost } from './lib/serve.js'
 
 const app = new Hono()
 
@@ -30,6 +32,8 @@ app.get('/api/health', (c) => c.json({ ok: true, service: 'projectech-api' }))
 
 app.route('/api/auth', auth)
 app.route('/api/sites', sites)
+app.route('/api/sites', insights)
+app.route('/api/sites', domains)
 app.route('/api/media', media)
 app.route('/api/ai', ai)
 app.route('/api/plan', plan)
@@ -67,8 +71,19 @@ export default {
   async fetch(request, env, ctx) {
     const sub = subdomainOf(request.url, env)
     if (sub) {
-      const res = await serveSite(request, env, sub)
+      const res = await serveSite(request, env, { sub }, ctx)
       if (res) return res
+    } else {
+      const host = new URL(request.url).hostname.toLowerCase()
+      // Not one of our own addresses, so it is a customer's own domain. While developing, names ending in
+      // .localhost are tried too, but an unknown one just falls through to the app.
+      if (!isOwnHost(request.url, env)) {
+        const res = await serveSite(request, env, { host }, ctx)
+        if (res) return res
+      } else if (host.endsWith('.localhost')) {
+        const res = await serveSite(request, env, { host, soft: true }, ctx)
+        if (res) return res
+      }
     }
     return app.fetch(request, env, ctx)
   },

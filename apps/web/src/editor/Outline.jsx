@@ -31,6 +31,7 @@ export default function Outline({ editor, limits, siteId }) {
   const isSel = (kind, id) => selection?.kind === kind && selection.id === id
   return (
     <aside className="ed-panel" aria-label="Page structure">
+      <AskAi siteId={siteId} mode="new" pageTitle={page.title} onApply={actions.insertSectionObject} />
       <h4>Pages</h4>
       <div className="ol-pages">
         {content.pages.map((p) => (
@@ -62,7 +63,6 @@ export default function Outline({ editor, limits, siteId }) {
 
       <details className="ol-add" open>
         <summary><Plus size={14} /> Add section</summary>
-        <AskAi siteId={siteId} mode="new" pageTitle={page.title} onApply={actions.insertSectionObject} />
         <div>
           {[...new Set(Object.values(sectionPresets).map((p) => p.group))].map((group) => (
             <Fragment key={group}>

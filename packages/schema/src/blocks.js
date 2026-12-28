@@ -82,6 +82,12 @@ export const blockTypes = {
       align,
     }),
   },
+  // A contact form. Published pages post it back to the site itself (no scripts); messages land in the owner's inbox.
+  form: {
+    label: 'Contact form',
+    defaults: { buttonText: 'Send message', showPhone: true },
+    schema: z.object({ buttonText: z.string().max(40), showPhone: z.boolean().default(true) }),
+  },
   spacer: {
     label: 'Spacer',
     defaults: { height: 32 },
@@ -262,8 +268,8 @@ export const sectionPresets = {
     props: { paddingY: 'l', align: 'center' },
     blocks: () => [
       B('heading', { text: 'Get in touch', level: 2, align: 'center' }),
-      B('text', { text: 'Call us, message us on WhatsApp, or send an email.', align: 'center' }),
-      B('button', { text: 'Email us', href: 'mailto:hello@example.com', variant: 'solid', align: 'center' }),
+      B('text', { text: 'Send us a message, or reach us on WhatsApp.', align: 'center' }),
+      B('form', {}),
       B('social', {}),
     ],
   },

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Trash2, Upload } from 'lucide-react'
 import { api, uploadImage } from '../api.js'
 import { formatBytes } from '../components/format.js'
+import DomainPanel from '../components/DomainPanel.jsx'
 import '../styles/dashboard.css'
 
 // Temporary site page. The drag-and-drop editor replaces the middle of this in Phase 6.
@@ -93,7 +94,7 @@ export default function SiteDetails() {
       <main className="dash-main">
         <Link to="/dashboard" className="back"><ArrowLeft size={16} /> My sites</Link>
         <h1>{site.name}</h1>
-        <p className="dash-sub"><Link to={`/sites/${id}/edit`} className="btn btn-primary">Open the editor</Link></p>
+        <p className="dash-sub"><Link to={`/sites/${id}/edit`} className="btn btn-primary">Open the editor</Link> <Link to={`/sites/${id}/activity`} className="btn">Messages and visits</Link></p>
         {error && <p role="alert" className="alert alert-error">{error}</p>}
         {notice && <p className="alert alert-info">{notice}</p>}
 
@@ -108,6 +109,8 @@ export default function SiteDetails() {
             <p>Your site is not online yet. Open the editor and press Publish.</p>
           )}
         </section>
+
+        <DomainPanel siteId={id} published={site.published} />
 
         <form className="panel" onSubmit={save}>
           <h3>Details</h3>
