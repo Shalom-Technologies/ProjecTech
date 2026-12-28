@@ -10,7 +10,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: The API answers
-        run: curl -fsS --retry 3 --retry-delay 10 https://projectech.dev/api/health
-      - name: The website answers
-        run: curl -fsS --retry 3 --retry-delay 10 -o /dev/null https://projectech.dev/
+      - name: The API answers (workers.dev address, not behind bot protection)
+        run: curl -fsS --retry 3 --retry-delay 10 https://projectech-api.auxesis.workers.dev/api/health
+      - name: The real domain answers (reported, can be challenged as a bot)
+        run: |
+          echo "projectech.dev health: $(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 https://projectech.dev/api/health || true)"
+          echo "projectech.dev home: $(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 https://projectech.dev/ || true)"
