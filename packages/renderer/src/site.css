@@ -26,7 +26,7 @@
 .sv-rounded { border-radius: 12px; }
 .sv-image-empty { display: grid; place-items: center; aspect-ratio: 4 / 3; background: rgba(127, 127, 127, .15); color: rgba(127, 127, 127, .9); font-size: 14px; border: 2px dashed rgba(127, 127, 127, .4); }
 .sv-button { display: inline-block; padding: 12px 26px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 2px solid var(--sv-primary); }
-.sv-button-solid { background: var(--sv-primary); color: #fff; }
+.sv-button-solid { background: var(--sv-primary); color: var(--sv-on-primary); }
 .sv-button-outline { background: transparent; color: var(--sv-primary); }
 .sv-card { padding: 24px; border-radius: 14px; background: rgba(127, 127, 127, .09); display: grid; gap: 8px; }
 .sv-divider { border: none; border-top: 1px solid rgba(127, 127, 127, .35); margin: 8px 0; width: 100%; }
@@ -92,8 +92,8 @@
 .sv-social a { color: inherit; text-decoration: none; border: 1px solid currentColor; border-radius: 999px; padding: 6px 16px; font-size: 14px; font-weight: 500; opacity: .9; }
 .sv-social a:hover { opacity: 1; background: rgba(127, 127, 127, .18); }
 /* Buttons on a section filled with the main colour */
-.sv-section[data-bg='primary'] .sv-button-solid { background: #fff; border-color: #fff; color: var(--sv-primary); }
-.sv-section[data-bg='primary'] .sv-button-outline { border-color: #fff; color: #fff; }
+.sv-section[data-bg='primary'] .sv-button-solid { background: var(--sv-on-primary); border-color: var(--sv-on-primary); color: var(--sv-primary); }
+.sv-section[data-bg='primary'] .sv-button-outline { border-color: var(--sv-on-primary); color: var(--sv-on-primary); }
 
 /* Layout and style variety */
 .sv-narrow > .sv-grid { max-width: 720px; }
@@ -112,7 +112,7 @@
 .sv-text-statement { font-family: var(--sv-font-heading); font-size: clamp(26px, 4.8cqw, 42px); line-height: 1.22; font-weight: 600; }
 .sv-card-outlined { background: transparent; border: 1.5px solid rgba(127, 127, 127, .4); }
 .sv-card-plain { background: transparent; padding: 0; }
-.sv-card-accent { background: var(--sv-primary); color: #fff; }
+.sv-card-accent { background: var(--sv-primary); color: var(--sv-on-primary); }
 .sv-card-accent .sv-text { opacity: .92; }
 .sv-card-num { font: 700 38px var(--sv-font-heading); color: var(--sv-primary); line-height: 1; }
 .sv-section[data-bg='primary'] .sv-card-num { color: inherit; }

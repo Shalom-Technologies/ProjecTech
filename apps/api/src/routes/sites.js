@@ -68,6 +68,9 @@ sites.post('/', async (c) => {
   if (data.templateId === 'ai' && (data.prompt || '').length < 10) {
     return c.json({ error: 'Tell us a little more about your business (at least a sentence).' }, 400)
   }
+  if (data.templateId === 'ai' && !user.email_verified) {
+    return c.json({ error: 'Please verify your email address to use the AI assistant. We sent you a link when you signed up.', code: 'email_unverified' }, 403)
+  }
   const u = await usage(c, user)
   if (u.sites >= u.limits.sites) {
     return c.json({ error: `Your ${user.plan} plan allows ${u.limits.sites} site${u.limits.sites === 1 ? '' : 's'}. Upgrade to add more.`, code: 'site_limit' }, 403)

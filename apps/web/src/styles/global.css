@@ -29,7 +29,8 @@
   --text: #e9eefb;
   --muted: #8f9bb8;
   --primary: #3b82f6;
-  --primary-hover: #2f6fe0;
+  --primary-hover: #60a5fa;
+  --primary-text: #060a15; /* dark text on the bright blue: white would be too faint */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -37,6 +38,8 @@ html, body, #root { min-height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
 a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* A link inside a sentence must not rely on colour alone to be seen. */
+p a:not(.btn), small a:not(.btn), li a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
 h1, h2 { font-family: var(--font-head); font-weight: 700; margin: 0; line-height: 1.1; }
 h3, h4 { font-family: var(--font-body); font-weight: 700; margin: 0; }
 p { margin: 0 0 12px; }

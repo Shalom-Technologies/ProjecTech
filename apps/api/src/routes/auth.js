@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { hashPassword, verifyPassword, randomToken, sha256Hex } from '../lib/crypto.js'
 import { sendEmail } from '../lib/email.js'
 import { hit } from '../lib/ratelimit.js'
+import { weakPassword } from '../lib/passwords.js'
+import { removeHostname } from '../lib/domains.js'
 
 const SESSION_DAYS = 30
 const COOKIE = 'session'
@@ -96,6 +98,7 @@ export async function getUser(c) {
 export const requireUser = async (c, next) => {
   const user = await getUser(c)
   if (!user) return c.json({ error: 'Not logged in' }, 401)
+  if (user.suspended) return c.json({ error: 'This account has been suspended. Please contact support.', code: 'suspended' }, 403)
   c.set('user', user)
   await next()
 }
@@ -119,11 +122,14 @@ async function body(c, schema) {
 }
 
 auth.post('/signup', async (c) => {
-  if (!(await hit(c.env, `signup:${ip(c)}`, 10, 3600))) {
+  if (!(await hit(c.env, `signup:${ip(c)}`, 25, 3600))) {
     return c.json({ error: 'Too many attempts. Try again later.' }, 429)
   }
   const { data, error } = await body(c, signupBody)
   if (error) return error
+
+  const weak = weakPassword(data.password, data.email)
+  if (weak) return c.json({ error: weak, code: 'weak_password' }, 400)
 
   const exists = await c.env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(data.email).first()
   if (exists) return c.json({ error: 'An account with this email already exists' }, 409)
@@ -153,7 +159,7 @@ auth.post('/login', async (c) => {
   const { data, error } = await body(c, loginBody)
   if (error) return error
   if (
-    !(await hit(c.env, `login-ip:${ip(c)}`, 30, 900)) ||
+    !(await hit(c.env, `login-ip:${ip(c)}`, 120, 900)) ||
     !(await hit(c.env, `login-email:${data.email}`, 10, 900))
   ) {
     return c.json({ error: 'Too many attempts. Try again in a few minutes.' }, 429)
@@ -203,7 +209,7 @@ auth.post('/forgot-password', async (c) => {
   const { data, error } = await body(c, emailBody)
   if (error) return error
   if (
-    !(await hit(c.env, `forgot-ip:${ip(c)}`, 10, 3600)) ||
+    !(await hit(c.env, `forgot-ip:${ip(c)}`, 30, 3600)) ||
     !(await hit(c.env, `forgot-email:${data.email}`, 3, 3600))
   ) {
     return c.json({ error: 'Too many requests. Try again later.' }, 429)
@@ -228,6 +234,8 @@ auth.post('/forgot-password', async (c) => {
 auth.post('/reset-password', async (c) => {
   const { data, error } = await body(c, resetBody)
   if (error) return error
+  const weak = weakPassword(data.password)
+  if (weak) return c.json({ error: weak, code: 'weak_password' }, 400)
   const userId = await consumeEmailToken(c.env, data.token, 'reset')
   if (!userId) return c.json({ error: 'This link is invalid or has expired' }, 400)
   await c.env.DB.batch([
@@ -238,6 +246,46 @@ auth.post('/reset-password', async (c) => {
     // Log out everywhere after a reset.
     c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId),
   ])
+  return c.json({ ok: true })
+})
+
+// ---- Managing your own account ----
+
+const changeBody = z.object({ current: z.string().min(1).max(128), password: passwordField })
+const deleteBody = z.object({ password: z.string().min(1).max(128) })
+
+auth.post('/change-password', requireUser, async (c) => {
+  const user = c.get('user')
+  const { data, error } = await body(c, changeBody)
+  if (error) return error
+  if (!(await hit(c.env, `chpw:${user.id}`, 10, 900))) return c.json({ error: 'Too many attempts. Try again in a few minutes.' }, 429)
+  if (!(await verifyPassword(data.current, user.password_hash))) return c.json({ error: 'Your current password is not right', code: 'wrong_password' }, 403)
+  const weak = weakPassword(data.password, user.email)
+  if (weak) return c.json({ error: weak, code: 'weak_password' }, 400)
+  const keep = getCookie(c, COOKIE)
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(await hashPassword(data.password), user.id),
+    // Sign out every other device, keeping this one.
+    c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?').bind(user.id, keep ? await sha256Hex(keep) : ''),
+  ])
+  return c.json({ ok: true })
+})
+
+// Permanently removes the account and everything in it: sites, pictures, messages, domains and AI history.
+auth.delete('/account', requireUser, async (c) => {
+  const user = c.get('user')
+  const { data, error } = await body(c, deleteBody)
+  if (error) return error
+  if (!(await hit(c.env, `delacct:${user.id}`, 5, 900))) return c.json({ error: 'Too many attempts. Try again in a few minutes.' }, 429)
+  if (!(await verifyPassword(data.password, user.password_hash))) return c.json({ error: 'Your password is not right', code: 'wrong_password' }, 403)
+
+  // Pictures live in R2 and connected domains at Cloudflare, so they are removed first. The database rows cascade.
+  const { results: files } = await c.env.DB.prepare('SELECT r2_key FROM media WHERE user_id = ?').bind(user.id).all()
+  for (let i = 0; i < files.length; i += 500) await c.env.MEDIA.delete(files.slice(i, i + 500).map((f) => f.r2_key))
+  const { results: doms } = await c.env.DB.prepare('SELECT d.cf_id FROM domains d JOIN sites s ON s.id = d.site_id WHERE s.user_id = ?').bind(user.id).all()
+  for (const d of doms) { try { await removeHostname(c.env, d) } catch (e) { console.error('[account] domain release failed', e.message) } }
+  await c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id).run()
+  deleteCookie(c, COOKIE, { path: '/' })
   return c.json({ ok: true })
 })
 

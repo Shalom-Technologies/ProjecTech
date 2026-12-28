@@ -42,7 +42,7 @@ h1{margin:0 0 10px;font:700 clamp(26px,6vw,32px)/1.15 ${theme.heading};color:#11
 p{margin:0 0 26px;color:#4b5563}
 a.btn{display:inline-block;padding:12px 28px;border-radius:999px;background:${theme.primary};color:#fff;font-weight:600;text-decoration:none}
 a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible{outline:3px solid ${theme.primary}88;outline-offset:3px}
-small{display:block;margin-top:22px;font-size:13px;color:#9ca3af}
+small{display:block;margin-top:22px;font-size:13px;color:#6b7280}
 </style></head><body><main><div class="mark">${ok ? ICON.ok : ICON.no}</div><h1>${esc(title)}</h1><p>${esc(message)}</p><a class="btn" href="/">${back}</a><small>Sent through a ProjecTech website</small></main></body></html>`
   return new Response(html, {
     status,
@@ -99,6 +99,24 @@ export async function handleForm(request, env, ctx, site) {
 
 const BOT = /bot|crawl|spider|slurp|preview|monitor|facebookexternalhit|curl|wget|headless|lighthouse/i
 
+// Visit counts are collected in memory and written together every few seconds. A busy site would otherwise use up
+// the free database's daily write allowance (100,000), which the whole platform shares.
+const pending = new Map() // "site|day|kind|key" -> number of visits not yet saved
+let flushScheduled = false
+
+async function flush(env) {
+  flushScheduled = false
+  if (!pending.size) return
+  const rows = [...pending]
+  pending.clear()
+  const stmt = env.DB.prepare('INSERT INTO view_stats (site_id, day, kind, key, count) VALUES (?, ?, ?, ?, ?) ON CONFLICT(site_id, day, kind, key) DO UPDATE SET count = count + excluded.count')
+  try {
+    for (let i = 0; i < rows.length; i += 50) {
+      await env.DB.batch(rows.slice(i, i + 50).map(([k, n]) => { const [site, day, kind, key] = k.split('|'); return stmt.bind(site, day, kind, key, n) }))
+    }
+  } catch (e) { console.error('[stats]', e.message) }
+}
+
 // Counts one visit: which page and which website sent the person. No cookies, no IP, nothing about the visitor is kept.
 export function countVisit(env, ctx, site, slug, request) {
   if (BOT.test(request.headers.get('user-agent') || '')) return
@@ -111,7 +129,15 @@ export function countVisit(env, ctx, site, slug, request) {
       if (host && host !== new URL(request.url).hostname) ref = host
     }
   } catch { /* an unreadable referrer is just "direct" */ }
-  const up = (kind, key) => env.DB.prepare('INSERT INTO view_stats (site_id, day, kind, key, count) VALUES (?, ?, ?, ?, 1) ON CONFLICT(site_id, day, kind, key) DO UPDATE SET count = count + 1').bind(site.id, day, kind, key)
-  const job = env.DB.batch([up('page', slug || '/'), up('ref', ref || '(direct)')]).catch((e) => console.error('[stats]', e.message))
+  const clean = (v) => v.replace(/\|/g, '')
+  for (const [kind, key] of [['page', slug || '/'], ['ref', ref || '(direct)']]) {
+    const k = `${site.id}|${day}|${kind}|${clean(key)}`
+    pending.set(k, (pending.get(k) || 0) + 1)
+  }
+  const wait = Number(env.STATS_FLUSH_MS ?? 15000)
+  if (flushScheduled && wait > 0) return
+  flushScheduled = true
+  // waitUntil keeps the Worker alive for up to 30 seconds after the reply, enough for the delay.
+  const job = (wait > 0 ? new Promise((r) => setTimeout(r, wait)) : Promise.resolve()).then(() => flush(env))
   if (ctx?.waitUntil) ctx.waitUntil(job)
 }

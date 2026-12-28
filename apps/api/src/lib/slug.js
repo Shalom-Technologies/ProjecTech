@@ -2,6 +2,12 @@ const RESERVED = new Set([
   'www', 'api', 'app', 'admin', 'mail', 'ftp', 'blog', 'status', 'help', 'support', 'dashboard',
   'login', 'signup', 'assets', 'static', 'cdn', 'dev', 'staging', 'test', 'sites', 'projectech',
   'billing', 'docs', 'smtp', 'imap', 'ns1', 'ns2', 'media', 'img', 'images',
+  // Names people could use to impersonate someone: payment services, banks, big brands, government and "security" words.
+  'mpesa', 'm-pesa', 'safaricom', 'airtel', 'telkom', 'kcb', 'equity', 'coop', 'cooperative', 'absa', 'stanbic', 'ncba', 'dtb', 'familybank',
+  'paypal', 'stripe', 'paystack', 'flutterwave', 'visa', 'mastercard', 'google', 'gmail', 'facebook', 'instagram', 'whatsapp', 'tiktok',
+  'twitter', 'amazon', 'apple', 'microsoft', 'netflix', 'cloudflare', 'anthropic', 'claude', 'secure', 'security', 'verify', 'verification',
+  'account', 'accounts', 'payment', 'payments', 'pay', 'bank', 'banking', 'wallet', 'official', 'kra', 'ecitizen', 'nhif', 'nssf', 'sha',
+  'gov', 'government', 'police', 'court', 'hr', 'abuse', 'postmaster', 'webmaster', 'root', 'noreply', 'no-reply', 'info', 'sales', 'contact',
 ])
 
 export const SUBDOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/

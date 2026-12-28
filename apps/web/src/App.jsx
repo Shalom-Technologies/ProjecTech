@@ -7,6 +7,7 @@ import ResetPassword from './pages/ResetPassword.jsx'
 import VerifyEmail from './pages/VerifyEmail.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Plans from './pages/Plans.jsx'
+import Account from './pages/Account.jsx'
 import Activity from './pages/Activity.jsx'
 import SiteDetails from './pages/SiteDetails.jsx'
 import Editor from './editor/Editor.jsx'
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
           <Route path="/sites/:id/activity" element={<RequireAuth><Activity /></RequireAuth>} />
+          <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/plans" element={<RequireAuth><Plans /></RequireAuth>} />
           <Route path="/sites/:id/edit" element={<RequireAuth><Editor /></RequireAuth>} />
           <Route path="/sites/:id" element={<RequireAuth><SiteDetails /></RequireAuth>} />

@@ -6,6 +6,13 @@ import { aiUsage, run, AiError, sectionSystem, sectionUser, SECTION_MAX_TOKENS }
 
 const ai = new Hono()
 ai.use('*', requireUser)
+// AI costs real money, so it is for verified email addresses only. This stops throwaway accounts using it up.
+ai.use('*', async (c, next) => {
+  if (!c.get('user').email_verified) {
+    return c.json({ error: 'Please verify your email address to use the AI assistant. We sent you a link when you signed up.', code: 'email_unverified' }, 403)
+  }
+  await next()
+})
 
 ai.get('/usage', async (c) => c.json(await aiUsage(c.env, c.get('user'))))
 

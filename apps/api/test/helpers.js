@@ -27,10 +27,18 @@ export async function setup() {
       ctx,
     )
   }
+  proxy.env.STATS_FLUSH_MS = '0'
+  // Signs up and marks the email as verified (as if the person had clicked the link).
+  async function signupVerified(email) {
+    const cookie = await signup(email)
+    await proxy.env.DB.prepare('UPDATE users SET email_verified = 1 WHERE email = ?').bind(email).run()
+    return cookie
+  }
+  const settle = () => Promise.all(pending.splice(0))
   async function signup(email) {
     const res = await call('/api/auth/signup', { body: { name: 'Test', email, password: 'supersecret1' } })
     await Promise.all(pending.splice(0))
     return res.headers.get('set-cookie').split(';')[0]
   }
-  return { env: proxy.env, dispose: proxy.dispose, call, signup }
+  return { env: proxy.env, dispose: proxy.dispose, call, signup, signupVerified, settle }
 }

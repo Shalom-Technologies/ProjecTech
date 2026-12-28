@@ -1,4 +1,4 @@
-import { blockTypes, sectionDefaults, safeUrl, fontStack } from '@sitebuilder/schema'
+import { blockTypes, sectionDefaults, safeUrl, fontStack, contrast } from '@sitebuilder/schema'
 import EditableText from './EditableText.jsx'
 
 const SOCIAL_LABEL = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', x: 'X', tiktok: 'TikTok', linkedin: 'LinkedIn', youtube: 'YouTube', email: 'Email', phone: 'Call' }
@@ -14,6 +14,8 @@ export default function SiteView({ site, pageId, edit }) {
   const { colors, fonts } = site.theme
   const vars = {
     '--sv-primary': colors.primary,
+    // Text on top of the main colour: white or near-black, whichever is easier to read.
+    '--sv-on-primary': contrast(colors.primary, '#ffffff') >= contrast(colors.primary, '#111827') ? '#ffffff' : '#111827',
     '--sv-bg': colors.background,
     '--sv-text': colors.text,
     '--sv-font-heading': fontStack(fonts.heading),
@@ -70,6 +72,7 @@ function Section({ section, edit, anchor }) {
   if (p.background === 'primary') style.background = 'var(--sv-primary)'
   else if (p.background) style.background = p.background
   if (p.color) style.color = p.color
+  if (p.background === 'primary') style.color = 'var(--sv-on-primary)'
   if (p.backgroundImage) {
     const shade = p.overlay > 0 ? `linear-gradient(rgba(0,0,0,${p.overlay / 100}), rgba(0,0,0,${p.overlay / 100})), ` : ''
     style.backgroundImage = `${shade}${cssUrl(p.backgroundImage)}`

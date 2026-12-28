@@ -14,10 +14,13 @@
     "lint": "eslint .",
     "gen:css": "node packages/renderer/scripts/gen-css.mjs",
     "pretest": "npm run gen:css",
-    "deploy:api": "npm run gen:css && npm run deploy -w apps/api"
+    "deploy:api": "npm run gen:css && npm run deploy -w apps/api",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
     "globals": "^17.15.0",

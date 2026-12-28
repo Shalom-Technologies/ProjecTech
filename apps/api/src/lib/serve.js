@@ -64,12 +64,12 @@ export async function serveSite(request, env, target, ctx) {
   let site
   if (target.sub) {
     site = await env.DB.prepare(
-      'SELECT s.id, s.name, s.subdomain, s.published_at, u.plan, u.email AS owner_email FROM sites s JOIN users u ON u.id = s.user_id WHERE s.subdomain = ?',
+      'SELECT s.id, s.name, s.subdomain, s.published_at, u.plan, u.suspended, u.email AS owner_email FROM sites s JOIN users u ON u.id = s.user_id WHERE s.subdomain = ?',
     ).bind(target.sub).first()
   } else {
     // A customer's own domain. Only a domain that finished setting up is served.
     const d = await env.DB.prepare(
-      "SELECT d.redirect_to, s.id, s.name, s.subdomain, s.published_at, u.plan, u.email AS owner_email FROM domains d JOIN sites s ON s.id = d.site_id JOIN users u ON u.id = s.user_id WHERE d.hostname = ? AND d.status = 'active'",
+      "SELECT d.redirect_to, s.id, s.name, s.subdomain, s.published_at, u.plan, u.suspended, u.email AS owner_email FROM domains d JOIN sites s ON s.id = d.site_id JOIN users u ON u.id = s.user_id WHERE d.hostname = ? AND d.status = 'active'",
     ).bind(target.host).first()
     if (!d) return target.soft ? null : notFound(local, request.method)
     // The other spelling (www or bare) just sends people to the main address.
@@ -78,7 +78,8 @@ export async function serveSite(request, env, target, ctx) {
     if (!getPlan(d.plan).customDomain) return Response.redirect(`${publicOrigin(env, request.url, d.subdomain)}${url.pathname}${url.search}`, 302)
     site = d
   }
-  if (!site || !site.published_at) return notFound(local, request.method)
+  // A suspended account's sites look like they do not exist.
+  if (!site || !site.published_at || site.suspended) return notFound(local, request.method)
   if (isForm) return handleForm(request, env, ctx, site)
 
   const origin = `${url.protocol}//${url.host}`

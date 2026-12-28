@@ -1,5 +1,4 @@
 import { Hono } from 'hono'
-import { siteSchema, createBlankSite } from '@sitebuilder/schema'
 import auth from './routes/auth.js'
 import sites from './routes/sites.js'
 import media from './routes/media.js'
@@ -8,8 +7,32 @@ import plan from './routes/plan.js'
 import insights from './routes/insights.js'
 import domains from './routes/domains.js'
 import { subdomainOf, serveSite, isOwnHost } from './lib/serve.js'
+import { runMaintenance } from './lib/maintenance.js'
 
 const app = new Hono()
+
+const MAX_JSON_BYTES = 2 * 1024 * 1024
+const MAX_UPLOAD_BYTES = 11 * 1024 * 1024
+
+// Every API answer is data, never a page: tell browsers not to sniff it, cache it, or leak where it came from.
+app.use('/api/*', async (c, next) => {
+  await next()
+  c.res.headers.set('X-Content-Type-Options', 'nosniff')
+  c.res.headers.set('Referrer-Policy', 'no-referrer')
+  if (!c.res.headers.has('Cache-Control')) c.res.headers.set('Cache-Control', 'no-store')
+  if (!c.res.headers.has('Content-Security-Policy')) c.res.headers.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+})
+
+// Refuse oversized bodies up front, before reading them into memory.
+app.use('/api/*', async (c, next) => {
+  if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+    const isUpload = c.req.method === 'POST' && /^\/api\/sites\/[^/]+\/media$/.test(c.req.path)
+    if (Number(c.req.header('content-length') || 0) > (isUpload ? MAX_UPLOAD_BYTES : MAX_JSON_BYTES)) {
+      return c.json({ error: 'That request is too large', code: 'too_large' }, 413)
+    }
+  }
+  await next()
+})
 
 // Cookie auth is same-site only (no CORS). Reject cross-site writes and non-JSON bodies.
 app.use('/api/*', async (c, next) => {
@@ -38,34 +61,6 @@ app.route('/api/media', media)
 app.route('/api/ai', ai)
 app.route('/api/plan', plan)
 
-// Returns a valid blank site, proving the shared schema works in the Worker.
-app.get('/api/sample-site', (c) => c.json(siteSchema.parse(createBlankSite('Sample'))))
-
-// Confirms the Worker can reach D1, KV and R2. Used for setup checks.
-app.get('/api/infra-check', async (c) => {
-  const result = {}
-  try {
-    await c.env.DB.prepare('SELECT 1').first()
-    result.d1 = 'ok'
-  } catch (e) {
-    result.d1 = `error: ${e.message}`
-  }
-  try {
-    await c.env.CACHE.put('infra-check', String(Date.now()), { expirationTtl: 60 })
-    result.kv = (await c.env.CACHE.get('infra-check')) ? 'ok' : 'error: empty read'
-  } catch (e) {
-    result.kv = `error: ${e.message}`
-  }
-  try {
-    await c.env.MEDIA.put('infra-check.txt', 'ok')
-    result.r2 = (await c.env.MEDIA.get('infra-check.txt')) ? 'ok' : 'error: empty read'
-    await c.env.MEDIA.delete('infra-check.txt')
-  } catch (e) {
-    result.r2 = `error: ${e.message}`
-  }
-  return c.json(result)
-})
-
 // Visitors to name.projectech.dev get the published site; everything else is the app and its API.
 export default {
   async fetch(request, env, ctx) {
@@ -86,5 +81,8 @@ export default {
       }
     }
     return app.fetch(request, env, ctx)
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runMaintenance(env))
   },
 }

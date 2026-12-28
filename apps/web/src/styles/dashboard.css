@@ -117,3 +117,10 @@
 .dm-copy code { background: var(--surface2, #eef2f7); padding: 4px 9px; border-radius: 7px; overflow-wrap: anywhere; }
 .dm-actions { display: flex; gap: 8px; margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .dm-spin { animation: none; } }
+
+.dash-email { color: inherit; text-decoration: none; }
+.dash-email:hover, .dash-email:focus-visible { text-decoration: underline; }
+.acct-danger { border-color: #fecaca; }
+.acct-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.btn-danger:hover { background: #991b1b; }

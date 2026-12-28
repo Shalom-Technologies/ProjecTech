@@ -78,7 +78,7 @@ export default function Dashboard() {
       <header className="dash-bar">
         <Logo to="/dashboard" />
         <div className="dash-bar-r">
-          <span>{user.email}</span>
+          <Link to="/account" className="dash-email" title="Your account">{user.email}</Link>
           <Link to="/plans" className="btn">{data?.usage?.plan ? `${data.usage.plan[0].toUpperCase()}${data.usage.plan.slice(1)} plan` : 'Plans'}</Link>
           <button className="btn" onClick={async () => { await logout(); navigate('/login') }}>Log out</button>
         </div>
@@ -172,7 +172,7 @@ function TemplateCard({ id, title, text, selected, onPick, disabled }) {
   return (
     <label className={`tpl-card ${selected ? 'on' : ''} ${disabled ? 'off' : ''}`}>
       <input type="radio" name="template" value={id} checked={selected} disabled={disabled} onChange={() => onPick(id)} />
-      <div className="tpl-thumb" aria-hidden="true">
+      <div className="tpl-thumb" aria-hidden="true" inert>
         {site ? <div className="tpl-scale"><SiteView site={site} pageId={site.pages[0].id} /></div> : id === 'ai' ? <Sparkles size={34} /> : <span>Blank page</span>}
       </div>
       <b>{title}</b>

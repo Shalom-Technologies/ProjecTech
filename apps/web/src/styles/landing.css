@@ -67,3 +67,7 @@
   .lp-hero, .lp-section { padding-left: 20px; padding-right: 20px; }
   .lp-hero-art { min-height: 320px; }
 }
+
+/* Links on the dark footer need a lighter blue to be readable. */
+.lp-footer a:not(.btn) { color: #9dbdff; }
+.lp-footer a:not(.btn):hover, .lp-footer a:not(.btn):focus-visible { color: #fff; text-decoration: underline; }
