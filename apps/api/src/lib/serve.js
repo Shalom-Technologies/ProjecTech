@@ -23,7 +23,7 @@ const securityHeaders = (local) => ({
   'content-security-policy': CSP,
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
-  'cache-control': local ? 'no-cache' : 'public, max-age=60',
+  'cache-control': local ? 'no-cache, no-transform' : 'public, max-age=60, no-transform',
 })
 
 // "kahawa" from kahawa.projectech.dev (or kahawa.localhost while developing), else null.
@@ -48,7 +48,7 @@ export function isOwnHost(requestUrl, env) {
 const notFound = (local, method) =>
   new Response(method === 'HEAD' ? null : `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found</title><meta name="robots" content="noindex"><style>body{font:18px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f8fafc;color:#0f1b3a;text-align:center;padding:24px}a{color:#2563eb}</style></head><body><main><h1>Page not found</h1><p>There is nothing here, or this site is not published yet.</p><p><a href="https://projectech.dev">Make your own website with ProjecTech</a></p></main></body></html>`, {
     status: 404,
-    headers: { ...securityHeaders(local), 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' },
+    headers: { ...securityHeaders(local), 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache, no-transform' },
   })
 
 export async function serveSite(request, env, target, ctx) {

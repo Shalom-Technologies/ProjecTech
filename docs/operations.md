@@ -49,6 +49,11 @@ plan allows. Publishing a site of 30 pages worked in testing, but if 1102 shows 
 
 When the Worker request count gets near the limit, move to the Workers Paid plan.
 
+## Deploying
+
+`npm run deploy` from the project folder builds the website and the Worker together and publishes them. The website is served by the
+same Worker as the API, so one deploy updates both. Published sites keep working during a deploy. See `docs/launch-checklist.md`.
+
 ## Tests
 
 - `npm test` runs the unit and API tests (fast, no browser).

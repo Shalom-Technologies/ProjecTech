@@ -33,8 +33,8 @@ function firstImage(page, origin) {
   return found
 }
 
-const BADGE_CSS = '.pt-badge{position:fixed;right:12px;bottom:12px;z-index:50;background:#0a1330;color:#fff;font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.25)}.pt-badge:hover{background:#2563eb}'
-export const badgeHtml = (appUrl) => `<a class="pt-badge" href="${esc(appUrl)}" rel="noopener">Made with ProjecTech</a>`
+const BADGE_CSS = '.pt-wrap{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;gap:6px;align-items:center}.pt-badge,.pt-report{background:#0a1330;color:#fff;font:600 13px system-ui,sans-serif;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.25)}.pt-report{font-weight:500;font-size:12px;color:#c3cce6;padding:8px 12px}.pt-badge:hover,.pt-report:hover{background:#2563eb;color:#fff}'
+export const badgeHtml = (appUrl) => `<div class="pt-wrap"><a class="pt-report" href="${esc(appUrl)}/acceptable-use#report" rel="noopener">Report abuse</a><a class="pt-badge" href="${esc(appUrl)}" rel="noopener">Made with ProjecTech</a></div>`
 
 // origin: the public address of the site with no trailing slash, e.g. https://kahawa.projectech.dev
 export function renderDocument({ site, page, origin }) {

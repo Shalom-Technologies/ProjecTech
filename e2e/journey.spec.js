@@ -64,7 +64,7 @@ test('publishes, and a visitor sees the site and can send a message', async ({ b
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page.getByRole('link', { name: /View site/ })).toBeVisible({ timeout: 30_000 })
   siteUrl = await page.getByRole('link', { name: /View site/ }).getAttribute('href')
-  expect(siteUrl).toMatch(/^http:\/\/e2e-cafe[a-z0-9-]*\.localhost:8787/)
+  expect(siteUrl).toMatch(/^https?:\/\/e2e-cafe[a-z0-9-]*\./)
 
   // A visitor with no account.
   const visitor = await (await browser.newContext()).newPage()
@@ -109,7 +109,7 @@ test('changes the password, then deletes the account and the site disappears', a
   await page.getByRole('button', { name: /Delete my account/ }).click()
   await page.getByLabel(/Type your password/).fill(user.password)
   await page.getByRole('button', { name: 'Yes, delete everything' }).click()
-  await page.waitForURL(/localhost:5173\/?$/)
+  await page.waitForURL((u) => u.pathname === '/')
 
   const visitor = await (await browser.newContext()).newPage()
   const res = await visitor.goto(siteUrl)

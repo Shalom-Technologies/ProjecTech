@@ -8,6 +8,7 @@ import insights from './routes/insights.js'
 import domains from './routes/domains.js'
 import { subdomainOf, serveSite, isOwnHost } from './lib/serve.js'
 import { runMaintenance } from './lib/maintenance.js'
+import { serveApp } from './lib/webapp.js'
 
 const app = new Hono()
 
@@ -64,6 +65,10 @@ app.route('/api/plan', plan)
 // Visitors to name.projectech.dev get the published site; everything else is the app and its API.
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url)
+    const base = (env.SITES_DOMAIN || 'projectech.dev').toLowerCase()
+    // www.projectech.dev is just another way to type projectech.dev.
+    if (url.hostname.toLowerCase() === `www.${base}`) return Response.redirect(`https://${base}${url.pathname}${url.search}`, 301)
     const sub = subdomainOf(request.url, env)
     if (sub) {
       const res = await serveSite(request, env, { sub }, ctx)
@@ -79,6 +84,11 @@ export default {
         const res = await serveSite(request, env, { host, soft: true }, ctx)
         if (res) return res
       }
+    }
+    // Anything that is not the API is a page of the ProjecTech website itself.
+    if (!url.pathname.startsWith('/api/')) {
+      const page = await serveApp(request, env)
+      if (page) return page
     }
     return app.fetch(request, env, ctx)
   },

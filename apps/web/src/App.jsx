@@ -8,6 +8,7 @@ import VerifyEmail from './pages/VerifyEmail.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Plans from './pages/Plans.jsx'
 import Account from './pages/Account.jsx'
+import { Terms, Privacy, AcceptableUse } from './pages/Legal.jsx'
 import Activity from './pages/Activity.jsx'
 import SiteDetails from './pages/SiteDetails.jsx'
 import Editor from './editor/Editor.jsx'
@@ -20,6 +21,9 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/acceptable-use" element={<AcceptableUse />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

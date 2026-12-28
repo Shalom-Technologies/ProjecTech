@@ -123,7 +123,7 @@ export default function Landing() {
       <footer className="lp-footer">
         <div><Logo /><p>Websites for businesses everywhere in Kenya.</p></div>
         <div><b>Product</b><span>Features</span><span>How it works</span><span>Pricing</span></div>
-        <div><b>Account</b><Link to="/login">Sign in</Link><Link to="/signup">Create account</Link></div>
+        <div><b>Account</b><Link to="/login">Sign in</Link><Link to="/signup">Create account</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/acceptable-use">Acceptable use</Link></div>
         <div><b>Start today</b><Link to="/signup" className="btn btn-primary">Try it free <ArrowRight size={14} /></Link></div>
       </footer>
     </div>

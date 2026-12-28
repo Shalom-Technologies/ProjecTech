@@ -2,6 +2,18 @@ name = "projectech-api"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
 
+# The web app (apps/web) is served by this same Worker, so the app and its API share one address and cookies just work.
+# Build it first: `npm run build`. The Worker answers every request first (published sites, API, then the app).
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+# Keep a searchable log of requests and errors (free allowance: 200,000 events a day).
+[observability]
+enabled = true
+
 [[d1_databases]]
 binding = "DB"
 database_name = "projectech-db"
@@ -16,7 +28,7 @@ binding = "MEDIA"
 bucket_name = "projectech-media"
 
 [vars]
-APP_URL = "http://localhost:5173"
+APP_URL = "https://projectech.dev"            # the live address. Locally .dev.vars points this at http://localhost:5173
 SITES_DOMAIN = "projectech.dev"   # published sites live at <name>.<this>
 CF_ZONE_ID = "324a2c4016b08e498c5972e209b3dae1"   # the projectech.dev zone (an identifier, not a secret)
 CNAME_TARGET = "sites.projectech.dev"        # what customers point their own domain at

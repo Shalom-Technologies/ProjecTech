@@ -20,7 +20,7 @@ async function scan(label, target = page) {
 test.beforeAll(() => cleanupTestUsers())
 
 test('public pages', async ({ page: visitor }) => {
-  for (const path of ['/', '/login', '/signup', '/forgot-password']) {
+  for (const path of ['/', '/login', '/signup', '/forgot-password', '/terms', '/privacy', '/acceptable-use']) {
     await visitor.goto(path)
     await visitor.waitForLoadState('networkidle')
     await scan(path, visitor)

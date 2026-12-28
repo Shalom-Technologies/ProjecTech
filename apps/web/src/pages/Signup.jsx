@@ -18,6 +18,7 @@ export default function Signup() {
         <Error text={error} />
         <button className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? 'Creating...' : 'Sign up'}</button>
       </form>
+      <p className="muted">By signing up you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.</p>
       <p>Already have an account? <Link to="/login">Log in</Link></p>
     </Card>
   )

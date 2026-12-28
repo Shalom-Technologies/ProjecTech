@@ -5,3 +5,6 @@ ANTHROPIC_API_KEY=
 ALLOW_PLAN_SWITCH=true
 # Optional: a Resend key to send real emails instead of printing them in the terminal.
 RESEND_API_KEY=
+
+# Local web app address (production uses the value in wrangler.toml)
+APP_URL=http://localhost:5173
