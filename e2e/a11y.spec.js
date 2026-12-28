@@ -49,7 +49,7 @@ test.describe('signed in', () => {
     await page.waitForURL(/\/sites\/[^/]+$/)
     await page.waitForLoadState('networkidle')
     await scan('site settings')
-    for (const path of ['/plans', '/account']) {
+    for (const path of ['/plans', '/account', '/billing/return']) {
       await page.goto(path)
       await page.waitForLoadState('networkidle')
       await scan(path)

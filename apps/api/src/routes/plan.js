@@ -24,6 +24,7 @@ async function overview(c) {
     limits: planFor(user),
     usage: { sites: sites.n, storageBytes: media.n },
     ai: await aiUsage(c.env, user),
+    expiresAt: user.plan !== 'free' ? user.plan_expires_at || null : null,
     switchEnabled: switchEnabled(c),
   }
 }
@@ -39,7 +40,7 @@ plan.post('/', async (c) => {
   let parsed
   try { parsed = z.object({ plan: z.enum(PLAN_ORDER) }).safeParse(await c.req.json()) } catch { return c.json({ error: 'Invalid request' }, 400) }
   if (!parsed.success) return c.json({ error: 'Unknown plan' }, 400)
-  await c.env.DB.prepare('UPDATE users SET plan = ? WHERE id = ?').bind(parsed.data.plan, user.id).run()
+  await c.env.DB.prepare('UPDATE users SET plan = ?, plan_expires_at = NULL WHERE id = ?').bind(parsed.data.plan, user.id).run()
   c.set('user', { ...user, plan: parsed.data.plan })
   return c.json(await overview(c))
 })

@@ -54,8 +54,27 @@ The free plan allows one rule, and it can only count over 10 seconds, so this is
       and `CLOUDFLARE_ACCOUNT_ID` (`350f858749820c188354265f7169d2a0`).
 - [ ] Merge to `main`. The CI workflow tests, builds, applies database changes and deploys. A second workflow checks every hour that the site answers.
 
-## 7. Still to build
-- [ ] Paid plans (Paystack). Until then the Plans page lets nobody pay, and the Starter and Pro limits can only be tried with the test switch.
+## 7. Payments with Paystack
+
+How it works: a person picks a plan on the Plans page, pays on Paystack's own page with M-Pesa or a card, and is sent back to `/billing/return`.
+The server asks Paystack whether the payment really happened, then gives the plan for 30 days. Paystack also tells the server by webhook, in case the person never comes back.
+Nothing renews by itself. A daily job emails people 3 days before their plan ends and moves ended plans to Free.
+
+**Test mode (no real money)**
+- [ ] **you** In the Paystack dashboard, switch on **Test mode**, then open **Settings > API Keys and Webhooks** and copy the **Test Secret Key** (starts `sk_test_`).
+- [ ] **you** Locally: add one line to `apps/api/.dev.vars`: `PAYSTACK_SECRET_KEY=sk_test_...` (never paste a key into a chat), then restart `npm run dev:api`.
+- [ ] Try it on your computer: sign in with a verified account, open Plans, press **Pay KES 500 for 30 days**, pay with Paystack's test M-Pesa number or a test card, and check you land back with "Payment received".
+- [ ] **you** To try it on the live site in test mode as well: `cd apps/api` then `npx wrangler secret put PAYSTACK_SECRET_KEY` with the same test key.
+- [ ] **you** In Paystack (Test mode), Settings, API Keys and Webhooks, set **Test Webhook URL** to `https://projectech.dev/api/billing/webhook` and save.
+
+**Going live (real money), after your business is verified with Paystack**
+- [ ] **you** Finish Paystack's business verification so live mode is allowed for Kenya.
+- [ ] **you** Switch Paystack to **Live mode**, copy the **Live Secret Key** (`sk_live_`), and run `npx wrangler secret put PAYSTACK_SECRET_KEY` again with it, replacing the test key.
+- [ ] **you** In Live mode, set **Live Webhook URL** to `https://projectech.dev/api/billing/webhook`.
+- [ ] Make one real payment of the smallest plan yourself, check the receipt email and the Plans page, then refund it from the Paystack dashboard.
+- [ ] Check the pages Paystack shows are branded with your business name (Paystack, Settings, Preferences).
+
+## 8. Still to do
 - [ ] Revisit how different the AI-generated sites look from each other.
 
 ## Deploying by hand

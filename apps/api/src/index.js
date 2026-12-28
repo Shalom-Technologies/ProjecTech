@@ -4,6 +4,7 @@ import sites from './routes/sites.js'
 import media from './routes/media.js'
 import ai from './routes/ai.js'
 import plan from './routes/plan.js'
+import billing from './routes/billing.js'
 import insights from './routes/insights.js'
 import domains from './routes/domains.js'
 import { subdomainOf, serveSite, isOwnHost } from './lib/serve.js'
@@ -60,6 +61,7 @@ app.route('/api/sites', insights)
 app.route('/api/sites', domains)
 app.route('/api/media', media)
 app.route('/api/ai', ai)
+app.route('/api/billing', billing)
 app.route('/api/plan', plan)
 
 // Visitors to name.projectech.dev get the published site; everything else is the app and its API.
