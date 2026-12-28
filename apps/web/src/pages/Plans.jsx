@@ -77,6 +77,7 @@ export default function Plans() {
               {bill?.expiresAt && <> It is active until <b>{fullDate(bill.expiresAt)}</b>. It does not renew by itself, so we email you three days before it ends.</>}
             </p>
             {data.switchEnabled && <p className="alert alert-info">Test mode: the small "test switch" buttons change plans for free, on this computer only.</p>}
+            {bill?.testMode && <p className="alert alert-info" role="note"><b>Test payments.</b> No real money is taken here. On Paystack's page, use the test card or test M-Pesa number from Paystack's test-payments guide.</p>}
             {bill?.enabled && <p className="muted">You pay for 30 days at a time with M-Pesa or a card, on Paystack's secure page. We never see your card or M-Pesa details.</p>}
 
             <section className="panel">

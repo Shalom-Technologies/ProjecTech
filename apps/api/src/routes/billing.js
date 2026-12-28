@@ -46,6 +46,8 @@ async function overview(c) {
   ).bind(user.id).all()
   return {
     enabled: billingConfigured(c.env),
+    // With a Paystack test key nobody is charged, so the page says so.
+    testMode: /^sk_test_/.test(c.env.PAYSTACK_SECRET_KEY || ''),
     plan: effectivePlan(user, t),
     expiresAt: user.plan_expires_at && effectivePlan(user, t) !== 'free' ? user.plan_expires_at : null,
     quotes,

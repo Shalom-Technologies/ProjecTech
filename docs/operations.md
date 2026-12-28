@@ -49,6 +49,27 @@ plan allows. Publishing a site of 30 pages worked in testing, but if 1102 shows 
 
 When the Worker request count gets near the limit, move to the Workers Paid plan.
 
+## Give someone a paid plan without paying
+
+For testers, friends or a goodwill gesture. The plan shows on their Plans page and ends on the date you set. Change `starter` to `pro`
+and the number of days (here 30) as you like. The reminder and "plan ended" emails work for these too.
+
+```
+npx wrangler d1 execute projectech-db --remote --command "UPDATE users SET plan = 'starter', plan_expires_at = unixepoch() + 30*86400 WHERE email = 'person@example.com'"
+```
+
+Leave `plan_expires_at` empty (`SET plan = 'pro', plan_expires_at = NULL`) for a plan that never ends. Take it away with `SET plan = 'free', plan_expires_at = NULL`.
+
+## Payments
+
+- Payments are in the table `payments` (status `success` is paid). Look one up by the reference the person quotes:
+  `npx wrangler d1 execute projectech-db --remote --command "SELECT * FROM payments WHERE reference = 'pt_...'"`
+- A payment stuck on `pending` after the person says they paid: ask them to open the Plans page and press the payment's return link again,
+  or check it in the Paystack dashboard. The webhook normally fixes it by itself within a minute.
+- Refunds are done in the Paystack dashboard. After a refund, take the plan away by hand with the command above.
+- The Plans page shows a blue "Test payments" notice when the live site is using a Paystack **test** key. In that mode **anyone** who uses
+  Paystack's test card gets a paid plan for nothing, so only use it while trusted testers are on the site.
+
 ## Deploying
 
 `npm run deploy` from the project folder builds the website and the Worker together and publishes them. The website is served by the

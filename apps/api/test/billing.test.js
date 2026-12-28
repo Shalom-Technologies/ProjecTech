@@ -77,6 +77,14 @@ describe('starting a payment', () => {
     expect(calls).toHaveLength(0)
   })
 
+  it('says when payments are test payments, so nobody thinks money is being taken', async () => {
+    const cookie = await t.signupVerified('b-mode@example.com')
+    t.env.PAYSTACK_SECRET_KEY = 'sk_test_abc'
+    expect((await json(await t.call('/api/billing', { method: 'GET', cookie }))).testMode).toBe(true)
+    t.env.PAYSTACK_SECRET_KEY = 'sk_live_abc'
+    expect((await json(await t.call('/api/billing', { method: 'GET', cookie }))).testMode).toBe(false)
+  })
+
   it('refuses the free plan and unknown plans', async () => {
     const cookie = await t.signupVerified('b-bad@example.com')
     expect((await checkout(cookie, 'free')).res.status).toBe(400)
