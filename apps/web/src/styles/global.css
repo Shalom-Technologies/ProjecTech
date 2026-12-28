@@ -1,0 +1,70 @@
+/* ProjecTech design system. Direction: plain, friendly, Midnight navy bands.
+   Body: Roboto. Big headlines and the logo: Kalam (handwritten). */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface2: #f2f5fa;
+  --border: #e2e7f0;
+  --text: #0f1b3a;
+  --muted: #586178;
+  --primary: #2563eb;
+  --primary-hover: #1d4fd8;
+  --primary-text: #ffffff;
+  --navy: #0a1330;
+  --navy-border: #16224a;
+  --navy-muted: #b6c0dc;
+  --yellow: #ffd76a;
+  --danger: #b91c1c;
+  --success: #16a34a;
+  --radius: 10px;
+  --font-body: 'Roboto Variable', system-ui, sans-serif;
+  --font-head: 'Kalam', 'Segoe Print', cursive;
+}
+/* Used by the editor in Phase 6. */
+[data-theme='dark'] {
+  --bg: #060a15;
+  --surface: #0d1424;
+  --surface2: #131c33;
+  --border: #1d2947;
+  --text: #e9eefb;
+  --muted: #8f9bb8;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-text: #060a15; /* dark text on the bright blue: white would be too faint */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* A link inside a sentence must not rely on colour alone to be seen. */
+p a:not(.btn), small a:not(.btn), li a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
+h1, h2 { font-family: var(--font-head); font-weight: 700; margin: 0; line-height: 1.1; }
+h3, h4 { font-family: var(--font-body); font-weight: 700; margin: 0; }
+p { margin: 0 0 12px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 10px 20px; border-radius: 999px; font: 500 15px var(--font-body); cursor: pointer; text-decoration: none; transition: background .15s, border-color .15s; }
+.btn:hover { background: var(--surface2); text-decoration: none; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-lg { padding: 14px 28px; font-size: 16px; }
+.btn-block { width: 100%; }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn:focus-visible, .input:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
+
+/* Forms */
+.field { display: block; margin-bottom: 16px; font-size: 14px; font-weight: 500; }
+.input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 16px var(--font-body); }
+.input:focus { border-color: var(--primary); }
+.alert { padding: 10px 14px; border-radius: 8px; font-size: 14px; margin: 0 0 16px; }
+.alert-error { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+.alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* Logo */
+.logo { display: inline-flex; align-items: center; gap: 9px; color: inherit; text-decoration: none; }
+.logo:hover { text-decoration: none; }
+.logo-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--primary); position: relative; flex: none; }
+.logo-mark::after { content: ''; position: absolute; inset: 6px 6px 6px 8px; border-left: 3px solid #fff; border-top: 3px solid #fff; border-radius: 2px 0 0 0; }
+.logo-word { font: 700 24px var(--font-head); line-height: 1; letter-spacing: 0; }

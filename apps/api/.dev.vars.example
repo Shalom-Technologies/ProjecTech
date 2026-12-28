@@ -1,0 +1,10 @@
+# Copy this file to .dev.vars (which git ignores) and paste your key after the equals sign.
+# Create a key at https://platform.claude.com/ (Settings > API keys) and add a few dollars of credit.
+ANTHROPIC_API_KEY=
+# Test mode: lets you switch plans for free on the Plans page. Local only. Never set this online.
+ALLOW_PLAN_SWITCH=true
+# Optional: a Resend key to send real emails instead of printing them in the terminal.
+RESEND_API_KEY=
+
+# Local web app address (production uses the value in wrangler.toml)
+APP_URL=http://localhost:5173

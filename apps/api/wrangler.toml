@@ -1,0 +1,51 @@
+name = "projectech-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# The web app (apps/web) is served by this same Worker, so the app and its API share one address and cookies just work.
+# Build it first: `npm run build`. The Worker answers every request first (published sites, API, then the app).
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+# Keep a searchable log of requests and errors (free allowance: 200,000 events a day).
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "projectech-db"
+database_id = "807ebbad-fd2e-42ee-aba1-431b22b14264"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "720d6713ea8d4936af6d1bfe2989b0a5"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "projectech-media"
+
+[vars]
+APP_URL = "https://projectech.dev"            # the live address. Locally .dev.vars points this at http://localhost:5173
+SITES_DOMAIN = "projectech.dev"   # published sites live at <name>.<this>
+CF_ZONE_ID = "324a2c4016b08e498c5972e209b3dae1"   # the projectech.dev zone (an identifier, not a secret)
+CNAME_TARGET = "sites.projectech.dev"        # what customers point their own domain at
+STATS_FLUSH_MS = "15000"                      # visit counts are saved in batches this often, to spare the free database
+EMAIL_FROM = "ProjecTech <noreply@projectech.dev>"
+# Which Claude model does what. Change these to switch models; nothing else needs touching.
+AI_MODEL_GENERATE = "claude-haiku-5-5"   # builds a whole site (chosen after a side-by-side test)
+AI_MODEL_EDIT = "claude-haiku-5-5"       # small edits to one section
+AI_MODEL_FALLBACK = "claude-sonnet-5-6"  # tried once if the first model gives an answer we cannot use
+AI_DAILY_CAP = "300"                     # most AI requests per day, all users together
+# The API key is a secret, never put it here: .dev.vars locally, `wrangler secret put ANTHROPIC_API_KEY` online.
+
+# Fixed port: the web app's dev proxy expects 8787. If it's taken, fail instead of moving.
+[dev]
+ip = "127.0.0.1"
+port = 8787
+
+# Daily clean-up of expired sessions, old counters and abandoned domain requests.
+[triggers]
+crons = ["17 3 * * *"]

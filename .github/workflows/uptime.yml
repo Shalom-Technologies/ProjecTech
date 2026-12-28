@@ -1,0 +1,16 @@
+# Checks every hour that the live site answers. A failed run makes GitHub email the repository owner.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The API answers
+        run: curl -fsS --retry 3 --retry-delay 10 https://projectech.dev/api/health
+      - name: The website answers
+        run: curl -fsS --retry 3 --retry-delay 10 -o /dev/null https://projectech.dev/
