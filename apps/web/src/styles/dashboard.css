@@ -124,3 +124,15 @@
 .acct-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
 .btn-danger:hover { background: #991b1b; }
+
+/* Payments */
+.bill-box { max-width: 520px; margin: 48px auto; text-align: center; display: grid; justify-items: center; gap: 12px; padding: 36px 28px; border: 1px solid var(--border, #e2e8f0); border-radius: 18px; background: var(--surface, #fff); }
+.bill-box h1 { margin: 0; font-size: 26px; }
+.bill-box p { margin: 0; color: var(--muted, #475569); }
+.bill-box .ok { color: #15803d; }
+.bill-box .bad { color: #b91c1c; }
+.bill-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.pl-table { overflow-x: auto; margin: 8px 0; }
+.pl-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pl-table th, .pl-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border, #e2e8f0); white-space: nowrap; }
+.pl-table code { font-size: 12px; }

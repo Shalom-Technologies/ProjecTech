@@ -3,6 +3,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
 import { z } from 'zod'
 import { hashPassword, verifyPassword, randomToken, sha256Hex } from '../lib/crypto.js'
 import { sendEmail } from '../lib/email.js'
+import { effectivePlan } from '../lib/billing.js'
 import { hit } from '../lib/ratelimit.js'
 import { weakPassword } from '../lib/passwords.js'
 import { removeHostname } from '../lib/domains.js'
@@ -87,12 +88,15 @@ async function sendVerification(env, user) {
 export async function getUser(c) {
   const token = getCookie(c, COOKIE)
   if (!token) return null
-  return c.env.DB.prepare(
+  const user = await c.env.DB.prepare(
     `SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.id = ? AND s.expires_at > ?`,
   )
     .bind(await sha256Hex(token), now())
     .first()
+  // A paid plan that has run out counts as the free plan from that moment.
+  if (user) user.plan = effectivePlan(user)
+  return user
 }
 
 export const requireUser = async (c, next) => {

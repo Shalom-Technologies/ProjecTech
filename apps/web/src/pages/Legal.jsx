@@ -91,12 +91,25 @@ export function Terms() {
         visitors may be sent to your free <b>.projectech.dev</b> address instead.
       </p>
 
-      <h2>7. Paid plans</h2>
+      <h2>7. Paid plans and payments</h2>
       <p>
-        Some plans cost money. Prices, what each plan includes, the billing period and how to cancel are shown to you before you pay, and nothing is
-        charged without your action. Unless the law says otherwise or we say otherwise at the time of purchase, payments are not refundable for a period
-        that has already started. If you cancel, you keep the paid features until the end of the period you paid for, and then your account moves to the
-        free plan. Existing work is not deleted, but anything beyond the free plan's limits may become unavailable until you are back within them.
+        Paid plans are prices in Kenyan shillings, shown on the Plans page before you pay. You pay for 30 days at a time, in advance, with M-Pesa or a
+        card, through our payment provider Paystack. <b>A paid plan does not renew by itself</b> and we never charge you again without you choosing to pay.
+        We email you a few days before your plan ends so you can renew. Paying again before it ends adds 30 days to the end date.
+      </p>
+      <p>
+        If you move to a bigger plan while one is running, the value of the days you have left is taken off the price of the new plan, and the new plan
+        runs for 30 days from the day you pay. You cannot switch to a cheaper plan until the one you have paid for ends.
+      </p>
+      <p>
+        When a paid plan ends, your account moves to the free plan. Nothing is deleted. Your sites stay online, but you cannot add more than the free plan
+        allows, a connected domain sends visitors to your free <b>.projectech.dev</b> address, and the ProjecTech badge returns.
+      </p>
+      <p>
+        Payments are for a period of service that starts when you pay, so they are not refundable once paid, unless the law requires it or we made a
+        mistake, for example charging you twice. If something went wrong with a payment, email <Mail /> with the reference shown on your Plans page and we
+        will put it right. We keep a record of each payment, and a receipt is emailed to you. We may change our prices for future payments, and a change never
+        affects a period you have already paid for.
       </p>
 
       <h2>8. Ending your use</h2>
@@ -176,6 +189,7 @@ export function Privacy() {
       <ul>
         <li><b>Your account:</b> your name, your email address, and your password in scrambled (hashed) form. We cannot see or recover your password.</li>
         <li><b>Your websites:</b> the text, pictures, designs and settings you create, the names of your sites, and any domain you connect.</li>
+        <li><b>Payments:</b> the plan you bought, the amount, the date, how you paid (such as M-Pesa or card) and a payment reference. Your card or M-Pesa details go straight to Paystack, and we never see or store them.</li>
         <li><b>AI requests:</b> what you type into the AI assistant, and a record of how many requests you have made.</li>
         <li><b>Messages sent through your forms:</b> the name, email address, phone number (if the form asks for it), and message that a visitor to your site types in.</li>
         <li><b>Visit counts for your sites:</b> how many times each page is viewed, and the website that sent the visitor. We do not use cookies for this, and we do not store visitors' IP addresses or anything that identifies them.</li>
@@ -210,7 +224,7 @@ export function Privacy() {
         <li><b>Anthropic:</b> receives what you type into the AI assistant, to write drafts for you.</li>
         <li><b>Resend:</b> delivers the emails we send, so it sees the recipient address and the message.</li>
         <li><b>Google Fonts:</b> serves fonts to visitors of published sites, as described above.</li>
-        <li><b>Paystack:</b> processes payments for paid plans, once they are offered. It receives your payment details (such as card or M-Pesa information) directly, and we never see or store them.</li>
+        <li><b>Paystack:</b> processes payments for paid plans. It receives your payment details (such as card or M-Pesa information) directly, and we never see or store them. We receive your payment status, amount and reference.</li>
       </ul>
       <p>
         We may also share information when the law, a court or a public authority requires it, or when it is needed to protect people from serious harm.
@@ -229,6 +243,7 @@ export function Privacy() {
         <li>When you delete your account, your sites, pictures, messages and connected domains are removed straight away. Copies in our providers' routine backups and logs are removed on their normal schedules.</li>
         <li>Sign-in sessions, email links and abuse counters: removed automatically soon after they expire, usually within days.</li>
         <li>Visit counts and AI usage records: removed after about 13 months.</li>
+        <li>Records of payments: kept after you delete your account, for as long as tax and accounting law requires, and no longer linked to your account.</li>
       </ul>
 
       <h2>7. Your rights</h2>

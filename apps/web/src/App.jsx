@@ -8,6 +8,7 @@ import VerifyEmail from './pages/VerifyEmail.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Plans from './pages/Plans.jsx'
 import Account from './pages/Account.jsx'
+import BillingReturn from './pages/BillingReturn.jsx'
 import { Terms, Privacy, AcceptableUse } from './pages/Legal.jsx'
 import Activity from './pages/Activity.jsx'
 import SiteDetails from './pages/SiteDetails.jsx'
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/sites/:id/activity" element={<RequireAuth><Activity /></RequireAuth>} />
           <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/plans" element={<RequireAuth><Plans /></RequireAuth>} />
+          <Route path="/billing/return" element={<RequireAuth><BillingReturn /></RequireAuth>} />
           <Route path="/sites/:id/edit" element={<RequireAuth><Editor /></RequireAuth>} />
           <Route path="/sites/:id" element={<RequireAuth><SiteDetails /></RequireAuth>} />
           {import.meta.env.DEV && <Route path="/dev/compare" element={<DevCompare />} />}

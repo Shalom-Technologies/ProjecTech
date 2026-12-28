@@ -64,13 +64,13 @@ export async function serveSite(request, env, target, ctx) {
   let site
   if (target.sub) {
     site = await env.DB.prepare(
-      'SELECT s.id, s.name, s.subdomain, s.published_at, u.plan, u.suspended, u.email AS owner_email FROM sites s JOIN users u ON u.id = s.user_id WHERE s.subdomain = ?',
-    ).bind(target.sub).first()
+      "SELECT s.id, s.name, s.subdomain, s.published_at, CASE WHEN u.plan_expires_at IS NOT NULL AND u.plan_expires_at < ? THEN 'free' ELSE u.plan END AS plan, u.suspended, u.email AS owner_email FROM sites s JOIN users u ON u.id = s.user_id WHERE s.subdomain = ?",
+    ).bind(Math.floor(Date.now() / 1000), target.sub).first()
   } else {
     // A customer's own domain. Only a domain that finished setting up is served.
     const d = await env.DB.prepare(
-      "SELECT d.redirect_to, s.id, s.name, s.subdomain, s.published_at, u.plan, u.suspended, u.email AS owner_email FROM domains d JOIN sites s ON s.id = d.site_id JOIN users u ON u.id = s.user_id WHERE d.hostname = ? AND d.status = 'active'",
-    ).bind(target.host).first()
+      "SELECT d.redirect_to, s.id, s.name, s.subdomain, s.published_at, CASE WHEN u.plan_expires_at IS NOT NULL AND u.plan_expires_at < ? THEN 'free' ELSE u.plan END AS plan, u.suspended, u.email AS owner_email FROM domains d JOIN sites s ON s.id = d.site_id JOIN users u ON u.id = s.user_id WHERE d.hostname = ? AND d.status = 'active'",
+    ).bind(Math.floor(Date.now() / 1000), target.host).first()
     if (!d) return target.soft ? null : notFound(local, request.method)
     // The other spelling (www or bare) just sends people to the main address.
     if (d.redirect_to) return Response.redirect(`https://${d.redirect_to}${url.pathname}${url.search}`, 301)

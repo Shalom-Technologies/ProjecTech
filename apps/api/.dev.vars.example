@@ -3,6 +3,10 @@
 ANTHROPIC_API_KEY=
 # Test mode: lets you switch plans for free on the Plans page. Local only. Never set this online.
 ALLOW_PLAN_SWITCH=true
+
+# Paystack TEST secret key (starts with sk_test_). Find it in the Paystack dashboard, Settings, API Keys and Webhooks, with Test mode on.
+# Leave it out and the Plans page shows "Coming soon" instead of payment buttons.
+PAYSTACK_SECRET_KEY=
 # Optional: a Resend key to send real emails instead of printing them in the terminal.
 RESEND_API_KEY=
 
