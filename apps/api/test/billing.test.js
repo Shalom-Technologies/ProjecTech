@@ -96,7 +96,7 @@ describe('starting a payment', () => {
     const { res, out } = await checkout(cookie, 'starter')
     expect(res.status).toBe(200)
     expect(out.url).toBe(`https://checkout.paystack.test/${out.reference}`)
-    expect(calls[0].body).toMatchObject({ email: 'b-start@example.com', amount: 50000, currency: 'KES', callback_url: 'http://localhost:5173/billing/return' })
+    expect(calls[0].body).toMatchObject({ email: 'b-start@example.com', amount: 50000, currency: 'KES', callback_url: `${t.env.APP_URL}/billing/return` })
     expect(await payRow(out.reference)).toMatchObject({ status: 'pending', plan: 'starter', amount: 500, kind: 'new' })
     expect((await userRow('b-start@example.com')).plan).toBe('free')
   })
