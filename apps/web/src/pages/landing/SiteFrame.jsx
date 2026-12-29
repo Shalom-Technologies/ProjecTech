@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SiteView } from '@sitebuilder/renderer'
 import '@sitebuilder/renderer/site.css'
-import { createSiteFromTemplate } from '@sitebuilder/schema'
+import { createSiteFromTemplate, createShowcaseSite, showcases } from '@sitebuilder/schema'
 import '../../fonts-sites.js'
 
 // A real, working site drawn inside a frame that shows only its web address.
-export default function SiteFrame({ template, name, address, className = '', children }) {
-  const site = useMemo(() => createSiteFromTemplate(template, name || 'Your business'), [template, name])
+export default function SiteFrame({ template, name, address, sample = true, className = '', children }) {
+  const site = useMemo(() => (sample && showcases[template] ? createShowcaseSite(template) : createSiteFromTemplate(template, name || 'Your business')), [template, name, sample])
   // The site is drawn 1000px wide and shrunk to whatever width the frame has.
   const view = useRef(null)
   const [scale, setScale] = useState(0.4)

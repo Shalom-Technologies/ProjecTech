@@ -8,6 +8,8 @@ export const FONTS = [
   { name: 'Playfair Display', kind: 'Elegant serif' },
   { name: 'Lora', kind: 'Warm serif' },
   { name: 'Kalam', kind: 'Handwritten' },
+  { name: 'Familjen Grotesk', kind: 'Characterful sans-serif' },
+  { name: 'Wix Madefor Text', kind: 'Friendly sans-serif' },
   { name: 'Georgia', kind: 'System serif' },
   { name: 'Arial', kind: 'System sans-serif' },
   { name: 'Trebuchet MS', kind: 'System sans-serif' },
@@ -17,7 +19,7 @@ export const FONTS = [
 export const FONT_NAMES = FONTS.map((f) => f.name)
 
 // The CSS font-family for a font name. Bundled variable fonts are registered as "<Name> Variable".
-const VARIABLE = ['Roboto', 'Inter', 'Montserrat', 'DM Sans', 'Playfair Display', 'Lora']
+const VARIABLE = ['Roboto', 'Inter', 'Montserrat', 'DM Sans', 'Playfair Display', 'Lora', 'Familjen Grotesk', 'Wix Madefor Text']
 const SERIF = ['Playfair Display', 'Lora', 'Georgia']
 export function fontStack(name) {
   const first = VARIABLE.includes(name) ? `"${name} Variable", "${name}"` : `"${name}"`

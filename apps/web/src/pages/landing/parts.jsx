@@ -87,8 +87,8 @@ export function Trades() {
   const view = (
     <div role={phone ? undefined : 'tabpanel'} aria-labelledby={phone ? undefined : `trade-${t.id}`}>
       <SiteFrame key={t.id} template={t.id} name={t.sample} address={`${t.sample}.projectech.dev`} className="pt-wipe" />
-      <p className="pt-trade-cap pt-cap">An example built from our {t.list.split(' and ')[0].toLowerCase()} template. Every word, picture and colour can be changed.</p>
-      <Link to="/signup" onClick={() => saveTemplate(t.id)}>Start with this one</Link>
+      <p className="pt-trade-cap pt-cap">A sample site made by ProjecTech for an imagined business. Yours would use your own words, pictures and colours.</p>
+      <Link to="/signup" onClick={() => saveTemplate(t.id)}>Start a site like this</Link>
     </div>
   )
   const listProps = phone ? { 'aria-label': 'Line of work' } : { role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': 'Line of work' }
@@ -211,23 +211,3 @@ export const Faq = () => (
     {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><div className="pt-ans">{a}</div></details>)}
   </div>
 )
-
-export function Story() {
-  const s = CONTENT.story
-  if (!s) return null
-  return (
-    <section className="pt-s128" aria-label="One customer">
-      <div className="pt-wrap">
-        <figure style={{ margin: 0 }}><img src={s.image} alt={s.alt} style={{ width: '100%', display: 'block' }} loading="lazy" /><figcaption className="pt-cap" style={{ marginTop: 8 }}>{s.name}, {s.town}</figcaption></figure>
-        <div className="pt-grid" style={{ marginTop: 40 }}>
-          <blockquote style={{ gridColumn: '1 / span 7', margin: 0, font: '500 26px/36px var(--pt-head)' }}>{s.quote}</blockquote>
-          <dl style={{ gridColumn: '9 / span 4', margin: 0 }} className="pt-spec">
-            <div style={{ gridTemplateColumns: '1fr' }}><dt>{s.name}</dt><dd>{s.trade}, {s.town}</dd></div>
-            <div style={{ gridTemplateColumns: '1fr' }}><dt>Site live since</dt><dd>{s.live}</dd></div>
-            <div style={{ gridTemplateColumns: '1fr' }}><dt>Web address</dt><dd><a href={`https://${s.address}`}>{s.address}</a></dd></div>
-          </dl>
-        </div>
-      </div>
-    </section>
-  )
-}

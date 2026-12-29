@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { createSiteFromTemplate, templates } from '@sitebuilder/schema'
+import { createShowcaseSite } from '@sitebuilder/schema'
 import PublicLayout from '../components/PublicLayout.jsx'
 import useTitle from '../components/useTitle.js'
 import { CONTENT, TRADES, saveTemplate } from './landing/content.js'
@@ -7,18 +7,18 @@ import { SiteFrame } from './landing/parts.jsx'
 
 // What each kind of section is called in plain words.
 const PARTS = {
-  hero: 'An opening headline and a button',
-  features: 'A few things you offer, side by side',
-  gallery: 'A photo gallery',
-  pricing: 'A price list',
-  testimonials: 'A place for customer comments',
+  rows: 'A price list, menu or timetable',
+  stats: 'A strip of big numbers',
   faq: 'Questions and answers',
-  cta: 'A closing call to action',
-  contact: 'A contact form',
-  content: 'A section of plain text',
+  form: 'A contact form that lands in your dashboard',
+  pricing: 'Price cards',
+  card: 'Short cards for your services',
+  image: 'A photo',
+  quote: 'Customer comments',
 }
 const partsOf = (id) => {
-  const types = createSiteFromTemplate(id, 'x').pages[0].sections.map((s) => s.type)
+  const site = createShowcaseSite(id)
+  const types = site.pages[0].sections.flatMap((s) => s.blocks.map((b) => b.type))
   return [...new Set(types)].map((t) => PARTS[t]).filter(Boolean)
 }
 
@@ -39,7 +39,7 @@ export default function Examples() {
         <section className="pt-s96">
           <div className="pt-wrap">
             <h1 className="pt-page-h1">Examples</h1>
-            <p className="pt-lead">Five starting points, one for each kind of business we build for. Each is a real working site, so you are looking at what you would get, with sample words that you replace.</p>
+            <p className="pt-lead">Five sample sites, one for each kind of business we build for. We made them for imagined businesses, so you can see what the builder does before you sign up. None of them is a real customer.</p>
             <p style={{ maxWidth: 'none' }}>You can also describe your business and let the AI write the site from scratch. <Link to="/signup">Start with the AI</Link>.</p>
           </div>
         </section>
@@ -69,11 +69,11 @@ export default function Examples() {
                 <p className="pt-lead">{BLURB[t.id]}</p>
                 <h3 className="pt-ex-h3">On the page</h3>
                 <ul className="pt-ex-list">{partsOf(t.id).map((x) => <li key={x}>{x}</li>)}</ul>
-                <p><Link className="btn btn-primary" to="/signup" onClick={() => saveTemplate(t.id)}>Start with this one</Link></p>
+                <p><Link className="btn btn-primary" to="/signup" onClick={() => saveTemplate(t.id)}>Start a site like this</Link></p>
               </div>
               <div className="pt-ex-view">
                 <SiteFrame template={t.id} name={t.sample} address={`${t.sample}.projectech.dev`} />
-                <p className="pt-cap pt-trade-cap">Built from the {templates[t.id].name.toLowerCase()} template. Every word, picture and colour can be changed.</p>
+                <p className="pt-cap pt-trade-cap">A sample site made by ProjecTech for an imagined business. Yours would use your own words, pictures and colours.</p>
               </div>
             </div>
           </section>

@@ -77,9 +77,7 @@ export default function Help() {
             </div>
             <dl className="pt-spec pt-col-5b">
               <div style={{ gridTemplateColumns: '1fr' }}><dt>Email</dt><dd><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></dd></div>
-              {CONTENT.phone && <div style={{ gridTemplateColumns: '1fr' }}><dt>Phone</dt><dd><a href={`tel:${CONTENT.phone.replace(/\s/g, '')}`}>{CONTENT.phone}</a></dd></div>}
-              {CONTENT.whatsapp && <div style={{ gridTemplateColumns: '1fr' }}><dt>WhatsApp</dt><dd><a href={CONTENT.whatsapp}>Send a message</a></dd></div>}
-              {CONTENT.hours && <div style={{ gridTemplateColumns: '1fr' }}><dt>Hours</dt><dd>{CONTENT.hours}</dd></div>}
+              {CONTENT.hours && <div style={{ gridTemplateColumns: '1fr' }}><dt>When</dt><dd>{CONTENT.hours}</dd></div>}
               <div style={{ gridTemplateColumns: '1fr' }}><dt>Languages</dt><dd>English and Swahili</dd></div>
             </dl>
           </div>
