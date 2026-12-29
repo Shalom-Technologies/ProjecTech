@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Clock, XCircle } from 'lucide-react'
-import { PLANS } from '@sitebuilder/schema'
+import { PLANS } from '@sitebuilder/schema/plans'
 import { api } from '../api.js'
 import AppLayout from '../components/AppLayout.jsx'
 

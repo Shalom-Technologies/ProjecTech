@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, ArrowLeft } from 'lucide-react'
-import { PLANS, PLAN_ORDER, planFeatures } from '@sitebuilder/schema'
+import { PLANS, PLAN_ORDER, planFeatures } from '@sitebuilder/schema/plans'
 import { api } from '../api.js'
 import AppLayout from '../components/AppLayout.jsx'
 

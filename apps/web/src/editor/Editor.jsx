@@ -5,6 +5,8 @@ import { ArrowLeft, Moon, Sun, Undo2, Redo2, Monitor, Tablet, Smartphone, Extern
 import { SiteView } from '@sitebuilder/renderer'
 import '@sitebuilder/renderer/site.css'
 import { api, uploadImage } from '../api.js'
+import '../fonts-sites.js'
+import '../fonts-app.js'
 import { useEditor } from './useEditor.js'
 import { computeDrop } from './dnd.js'
 import DragHandle from './DragHandle.jsx'
