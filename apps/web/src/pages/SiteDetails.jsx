@@ -5,6 +5,7 @@ import { api, uploadImage } from '../api.js'
 import { formatBytes } from '../components/format.js'
 import DomainPanel from '../components/DomainPanel.jsx'
 import AppLayout from '../components/AppLayout.jsx'
+import VersionsPanel from '../components/VersionsPanel.jsx'
 
 // Temporary site page. The drag-and-drop editor replaces the middle of this in Phase 6.
 export default function SiteDetails() {
@@ -111,6 +112,8 @@ export default function SiteDetails() {
         </section>
 
         <DomainPanel siteId={id} published={site.published} />
+
+        <VersionsPanel siteId={id} />
 
         <form className="panel" onSubmit={save}>
           <h3>Details</h3>

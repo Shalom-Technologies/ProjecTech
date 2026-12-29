@@ -16,6 +16,9 @@ import SiteDetails from './pages/SiteDetails.jsx'
 import Editor from './editor/Editor.jsx'
 import Landing from './pages/Landing.jsx'
 import Prices from './pages/Prices.jsx'
+import Examples from './pages/Examples.jsx'
+import Domains from './pages/Domains.jsx'
+import Help from './pages/Help.jsx'
 import DevCompare from './pages/DevCompare.jsx'
 
 export default function App() {
@@ -25,6 +28,9 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/prices" element={<Prices />} />
+          <Route path="/examples" element={<Examples />} />
+          <Route path="/domains" element={<Domains />} />
+          <Route path="/help" element={<Help />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/acceptable-use" element={<AcceptableUse />} />

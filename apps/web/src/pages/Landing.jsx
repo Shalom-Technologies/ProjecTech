@@ -35,6 +35,7 @@ export default function Landing() {
           <div className="pt-wrap">
             <h2 className="pt-h2" id="h-trades">Pick your line of work</h2>
             <Trades />
+            <p style={{ marginTop: 32 }}><Link to="/examples">See all five examples</Link></p>
           </div>
         </section>
 
@@ -67,6 +68,7 @@ export default function Landing() {
           <div className="pt-wrap">
             <h2 className="pt-h2" id="h-addr">Your web address</h2>
             <Address name={v.name} />
+            <p><Link to="/domains">How to connect your own domain</Link></p>
           </div>
         </section>
 
@@ -98,7 +100,7 @@ export default function Landing() {
               {CONTENT.phone && <p className="pt-big-phone"><a href={`tel:${CONTENT.phone.replace(/\s/g, '')}`}>{CONTENT.phone}</a></p>}
               {CONTENT.whatsapp && <p><a href={CONTENT.whatsapp}>Message us on WhatsApp</a></p>}
               <p>Write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and a person reads it. {CONTENT.hours ? `${CONTENT.hours}.` : ''}</p>
-              <p>We write in English and Swahili.</p>
+              <p>We write in English and Swahili. <Link to="/help">Read the help pages</Link>.</p>
             </div>
           </div>
         </section>

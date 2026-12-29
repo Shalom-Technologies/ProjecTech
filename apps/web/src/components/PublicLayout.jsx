@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { useAuth } from '../auth.jsx'
 import { CONTENT, SUPPORT_EMAIL } from '../pages/landing/content.js'
@@ -7,7 +7,7 @@ import '../styles/pt.css'
 
 export const Wordmark = ({ to = '/' }) => <Link to={to} className="pt-logo" aria-label="ProjecTech home">ProjecTech</Link>
 
-const LINKS = [['Examples', '/#trades'], ['Domains', '/#address'], ['Prices', '/prices'], ['Help', '/#help']]
+const LINKS = [['Examples', '/examples'], ['Domains', '/domains'], ['Prices', '/prices'], ['Help', '/help']]
 
 // The header, footer and spacing shared by every public page.
 export default function PublicLayout({ children }) {
@@ -30,7 +30,7 @@ export default function PublicLayout({ children }) {
       <header className="pt-head">
         <div className="pt-wrap">
           <Wordmark />
-          <nav className="pt-nav" aria-label="Main">{LINKS.map(([t, h]) => <a key={t} href={h}>{t}</a>)}</nav>
+          <nav className="pt-nav" aria-label="Main">{LINKS.map(([t, h]) => <NavLink key={t} to={h}>{t}</NavLink>)}</nav>
           <div className="pt-head-r">
             <Link className="pt-login" to={user ? '/dashboard' : '/login'}>{user ? 'My sites' : 'Log in'}</Link>
             <Link to={build} className={`btn ${heroGone ? 'is-accent' : ''}`}>Build my site</Link>
@@ -42,7 +42,7 @@ export default function PublicLayout({ children }) {
       </header>
       {open && (
         <div className="pt-panel" role="dialog" aria-label="Menu">
-          {LINKS.map(([t, h]) => <a key={t} href={h}>{t}</a>)}
+          {LINKS.map(([t, h]) => <Link key={t} to={h}>{t}</Link>)}
           <Link to={user ? '/dashboard' : '/login'}>{user ? 'My sites' : 'Log in'}</Link>
           <Link to={build} className="btn btn-primary" style={{ marginTop: 16 }}>Build my site</Link>
           <div className="pt-panel-foot">
@@ -56,7 +56,7 @@ export default function PublicLayout({ children }) {
       <footer className="pt-foot">
         <div className="pt-wrap">
           <div className="pt-foot-cols">
-            <div><h4>ProjecTech</h4><ul><li><a href="/#trades">Examples</a></li><li><a href="/#address">Domains</a></li><li><Link to="/prices">Prices</Link></li><li><a href="/#help">Help</a></li></ul></div>
+            <div><h4>ProjecTech</h4><ul><li><Link to="/examples">Examples</Link></li><li><Link to="/domains">Domains</Link></li><li><Link to="/prices">Prices</Link></li><li><Link to="/help">Help</Link></li></ul></div>
             <div><h4>Your account</h4><ul><li><Link to="/login">Log in</Link></li><li><Link to="/signup">Create an account</Link></li></ul></div>
             <div><h4>Rules</h4><ul><li><Link to="/terms">Terms</Link></li><li><Link to="/privacy">Privacy</Link></li><li><Link to="/acceptable-use">Acceptable use</Link></li></ul></div>
             <div><h4>Contact</h4><ul>

@@ -7,7 +7,8 @@ export const CONTENT = {
   loadTime: null,    // e.g. { seconds: '1.8', date: '12 January 2027' }, measured on a real phone over 4G
   story: null,       // e.g. { name, trade, town, live, address, quote, image, alt }
   supportPhoto: null, // e.g. { src, alt, caption }
-  heroPhoto: null    // e.g. { src, alt, caption }: a real shopfront, signboard readable
+  heroPhoto: null,   // e.g. { src, alt, caption }: a real shopfront, signboard readable
+  examples: null     // real customer sites, with their permission: [{ name, trade, town, address, image, alt }]
 }
 export const SUPPORT_EMAIL = 'support@projectech.dev'
 
