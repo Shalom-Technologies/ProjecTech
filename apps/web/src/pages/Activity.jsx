@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Mail, Phone, Trash2 } from 'lucide-react'
 import { api } from '../api.js'
-import { useAuth } from '../auth.jsx'
-import Logo from '../components/Logo.jsx'
-import '../styles/dashboard.css'
+import AppLayout from '../components/AppLayout.jsx'
 
 const when = (t) => new Date(t * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -28,8 +26,6 @@ function Top({ title, rows }) {
 
 export default function Activity() {
   const { id } = useParams()
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
   const [site, setSite] = useState(null)
   const [msgs, setMsgs] = useState(null)
   const [stats, setStats] = useState(null)
@@ -53,14 +49,7 @@ export default function Activity() {
   }
 
   return (
-    <div className="dash">
-      <header className="dash-bar">
-        <Logo to="/dashboard" />
-        <div className="dash-bar-r">
-          <span>{user.email}</span>
-          <button className="btn" onClick={async () => { await logout(); navigate('/login') }}>Log out</button>
-        </div>
-      </header>
+    <AppLayout>
       <main className="dash-main">
         <Link to="/dashboard" className="back"><ArrowLeft size={16} /> My sites</Link>
         <h1>{site ? `${site.name}: messages and visits` : 'Messages and visits'}</h1>
@@ -108,6 +97,6 @@ export default function Activity() {
           </section>
         )}
       </main>
-    </div>
+    </AppLayout>
   )
 }

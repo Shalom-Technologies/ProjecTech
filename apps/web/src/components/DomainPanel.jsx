@@ -66,7 +66,7 @@ export default function DomainPanel({ siteId, published }) {
         <>
           <p>Use a domain you bought, like <b>www.mybusiness.co.ke</b>, instead of the free address. Buy one at any registrar (Safaricom, Truehost, Namecheap, GoDaddy, Porkbun, and others), then enter it here.</p>
           <form className="dm-form" onSubmit={connect}>
-            <input value={hostname} onChange={(e) => setHostname(e.target.value)} placeholder="www.mybusiness.co.ke" aria-label="Your domain" maxLength={253} required />
+            <input className="input" value={hostname} onChange={(e) => setHostname(e.target.value)} placeholder="www.mybusiness.co.ke" aria-label="Your domain" maxLength={253} required />
             <button className="btn btn-primary" disabled={busy}>{busy ? 'Connecting...' : 'Connect domain'}</button>
           </form>
           <small className="muted">Tip: names starting with <b>www</b> work with every registrar. {!data.allowed && <>Your domain only goes live on the Starter plan. You can set it up now. <Link to="/plans" className="plans-link">See plans</Link></>}</small>

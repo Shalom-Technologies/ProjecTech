@@ -37,6 +37,7 @@
 .pt .btn-primary, .pt-btn-primary { background: var(--pt-accent); border: 2px solid var(--pt-accent); color: var(--pt-bg); }
 .pt .btn-primary:hover, .pt-btn-primary:hover { background: var(--pt-bg); color: var(--pt-accent); border-color: var(--pt-accent); }
 .pt .btn:disabled { opacity: 1; cursor: default; border-style: dashed; }
+.pt .btn-primary:disabled { background: var(--pt-surface); border: 2px dashed var(--pt-text); color: var(--pt-text); }
 .pt .btn-lg { height: 52px; font-size: 18px; } .pt .btn-block { width: 100%; }
 .pt .field { display: block; font: 500 15px/22px var(--pt-body); margin-bottom: 20px; }
 .pt .input { display: block; width: 100%; height: 56px; margin-top: 6px; padding: 0 16px; border: 1.5px solid var(--pt-text); border-radius: 4px; background: var(--pt-bg); color: var(--pt-text); font: 400 17px var(--pt-body); }

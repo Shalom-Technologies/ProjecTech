@@ -3,12 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
-import Logo from '../components/Logo.jsx'
 import { timeAgo } from '../components/format.js'
-import '../styles/dashboard.css'
+import AppLayout from '../components/AppLayout.jsx'
 
 export default function Dashboard() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [msg, setMsg] = useState('')
   const [data, setData] = useState(null)
@@ -45,18 +44,10 @@ export default function Dashboard() {
   const atLimit = data && data.usage.sites >= data.usage.limits.sites
 
   return (
-    <div className="dash">
-      <header className="dash-bar">
-        <Logo to="/dashboard" />
-        <div className="dash-bar-r">
-          <Link to="/account" className="dash-email" title="Your account">{user.email}</Link>
-          <Link to="/plans" className="btn">{data?.usage?.plan ? `${data.usage.plan[0].toUpperCase()}${data.usage.plan.slice(1)} plan` : 'Plans'}</Link>
-          <button className="btn" onClick={async () => { await logout(); navigate('/login') }}>Log out</button>
-        </div>
-      </header>
+    <AppLayout>
       <main className="dash-main">
         <h1>Hi, {user.name}</h1>
-        <p className="dash-sub">Welcome to ProjecTech. This is where your websites live.</p>
+        <p className="dash-sub">Open a site to change it, or start a new one.</p>
 
         {!user.emailVerified && (
           <div className="alert alert-info dash-verify">
@@ -85,11 +76,12 @@ export default function Dashboard() {
             <div className="dash-card" key={s.id}>
               <Link to={`/sites/${s.id}/edit`} className="dash-card-main">
                 <h3>{s.name}</h3>
-                <small>{s.published ? <span className="dash-live">Live</span> : <span className="dash-draft">Not published</span>} {s.subdomain}.projectech.dev</small>
+                <span className="dash-status">{s.published ? <span className="dash-live">Live</span> : <span className="dash-draft">Not published</span>}</span>
+                <small>{s.subdomain}.projectech.dev</small>
                 <small>Edited {timeAgo(s.updatedAt)}</small>
               </Link>
               {s.published && <a href={s.url} target="_blank" rel="noreferrer" className="dash-card-settings">View live site</a>}
-              <Link to={`/sites/${s.id}/activity`} className="dash-card-settings">Messages and visits{s.unread > 0 && <span className="dash-live"> {s.unread} new</span>}</Link>
+              <Link to={`/sites/${s.id}/activity`} className="dash-card-settings">Messages and visits{s.unread > 0 && <span className="dash-live dash-new-badge">{s.unread} new</span>}</Link>
               <Link to={`/sites/${s.id}`} className="dash-card-settings">Settings and images</Link>
               <button className="icon-btn" aria-label={`Delete ${s.name}`} onClick={() => remove(s)}><Trash2 size={16} /></button>
             </div>
@@ -99,8 +91,8 @@ export default function Dashboard() {
         <button className="btn btn-primary" disabled={!data || atLimit} onClick={() => navigate('/sites/new')}>
           <Plus size={16} /> New site
         </button>
-        {atLimit && <p className="dash-limit">Your plan includes {data.usage.limits.sites} site{data.usage.limits.sites === 1 ? '' : 's'}. Upgrading will be available soon.</p>}
+        {atLimit && <p className="dash-limit">Your plan includes {data.usage.limits.sites} site{data.usage.limits.sites === 1 ? '' : 's'}. <Link to="/plans">See plans</Link></p>}
       </main>
-    </div>
+    </AppLayout>
   )
 }
