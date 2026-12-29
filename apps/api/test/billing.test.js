@@ -246,7 +246,7 @@ describe('renewing, upgrading and ending', () => {
   })
 
   it('credits the days left when upgrading', async () => {
-    const cookie = await onPlan('b-up@example.com', 'starter', 15)
+    const cookie = await onPlan('b-up@example.com', 'starter', 15.01)
     const q = (await json(await t.call('/api/billing', { method: 'GET', cookie }))).quotes.pro
     expect(q).toMatchObject({ amount: 1250, kind: 'upgrade', credit: 250 })
     const { out } = await checkout(cookie, 'pro')

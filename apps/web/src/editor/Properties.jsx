@@ -1,6 +1,6 @@
 import { useRef } from 'react'
-import { Upload } from 'lucide-react'
-import { blockTypes, themePresets, FONTS, SOCIAL_KINDS, parseYouTubeId } from '@sitebuilder/schema'
+import { Upload, Shuffle } from 'lucide-react'
+import { blockTypes, themePresets, FONTS, SOCIAL_KINDS, parseYouTubeId, STYLE_OPTIONS, STYLE_LABELS, STYLE_KITS, KIT_IDS, SECTION_VARIANTS, DEFAULT_STYLE } from '@sitebuilder/schema'
 import AskAi from './AskAi.jsx'
 import { Field, TextField, AreaField, SelectField, ColorField, AlignField, StringList, RecordList } from './fields.jsx'
 
@@ -29,6 +29,7 @@ function ImagePicker({ label = 'Image', value, media, onPick, onUpload, uploadin
 
 function SiteSettings({ content, page, actions }) {
   const isHome = content.pages[0].id === page.id
+  const style = { ...DEFAULT_STYLE, ...content.theme.style }
   const active = Object.entries(themePresets).find(([, t]) => JSON.stringify(t.colors) === JSON.stringify(content.theme.colors) && JSON.stringify(t.fonts) === JSON.stringify(content.theme.fonts))?.[0]
   return (
     <>
@@ -53,6 +54,21 @@ function SiteSettings({ content, page, actions }) {
       <ColorField label="Text" allowEmpty={false} value={content.theme.colors.text} onChange={(v) => actions.setTheme(['colors', 'text'], v)} />
       <SelectField label="Heading font" value={content.theme.fonts.heading} options={FONT_OPTIONS} onChange={(v) => actions.setTheme(['fonts', 'heading'], v)} />
       <SelectField label="Body font" value={content.theme.fonts.body} options={FONT_OPTIONS} onChange={(v) => actions.setTheme(['fonts', 'body'], v)} />
+      <h4>Style</h4>
+      <p className="muted">How the site is built: corners, cards, buttons and more. Colours and fonts stay as they are.</p>
+      <button type="button" className="btn" onClick={actions.shuffleStyle}><Shuffle size={14} /> Shuffle style</button>
+      <p className="muted">Same words, a different arrangement: layouts, spacing and card styles are picked again.</p>
+      <button type="button" className="btn" onClick={actions.remixLayout}><Shuffle size={14} /> Remix layout</button>
+      <div className="themes" role="group" aria-label="Style kits">
+        {KIT_IDS.map((id) => (
+          <button key={id} type="button" className="theme-btn" style={style.kit === id ? { borderColor: 'var(--primary)', boxShadow: '0 0 0 1px var(--primary)' } : undefined} onClick={() => actions.applyStyle(id)}>
+            {STYLE_KITS[id].label}
+          </button>
+        ))}
+      </div>
+      {Object.keys(STYLE_OPTIONS).map((key) => (
+        <SelectField key={key} label={STYLE_LABELS[key]} value={style[key]} options={STYLE_OPTIONS[key]} onChange={(v) => actions.setStyle({ [key]: v })} />
+      ))}
     </>
   )
 }
@@ -82,7 +98,7 @@ function SectionProps({ section, actions, media, onUpload, uploading, siteId, pa
         </Field>
       )}
       <SelectField label="Layout" value={p.layout || 'stack'} onChange={(v) => set({ layout: v })}
-        options={[['stack', 'Stacked'], ['split', 'Text left, image or video right'], ['splitReverse', 'Image or video left, text right']]} />
+        options={[['stack', 'Stacked'], ['split', 'Text left, image or video right'], ['splitReverse', 'Image or video left, text right'], ['rail', 'Heading on the left, content on the right'], ['sticky', 'Heading on the left, stays in view'], ['asym', 'Wide column and a narrow one'], ['bleed', 'Pictures edge to edge'], ['indent', 'Set in behind a thin rule']]} />
       {(p.layout === 'split' || p.layout === 'splitReverse') && <p className="muted">The last block in the section goes beside the others. Put an image or video last.</p>}
       <SelectField label="Width" value={p.width || 'normal'} onChange={(v) => set({ width: v })} options={[['normal', 'Normal'], ['narrow', 'Narrow (good for a big statement)']]} />
       <TextField label="Link name (a menu link to #name jumps here)" value={p.anchor || ''} max={40} placeholder={section.type}
@@ -91,6 +107,9 @@ function SectionProps({ section, actions, media, onUpload, uploading, siteId, pa
         options={[['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']]} />
       <SelectField label="Columns" value={String(p.columns || 1)} onChange={(v) => set({ columns: Number(v) })}
         options={[['1', '1 column'], ['2', '2 columns'], ['3', '3 columns'], ['4', '4 columns']]} />
+      {section.blocks.filter((b) => b.type === 'card').length >= 3 && (
+        <SelectField label="Card arrangement" value={p.variant || ''} options={SECTION_VARIANTS} onChange={(v) => set({ variant: v })} />
+      )}
       <AlignField value={p.align || 'left'} onChange={(v) => set({ align: v })} />
     </>
   )
@@ -100,7 +119,7 @@ function BlockProps({ block, actions, media, onUpload, uploading }) {
   const sel = { kind: 'block', id: block.id }
   const p = block.props
   const set = (patch) => actions.setProps(sel, patch)
-  const imagePicker = (key) => <ImagePicker value={p[key]} media={media} uploading={uploading} onUpload={onUpload} onPick={(url) => set({ [key]: url })} />
+  const imagePicker = (key) => <ImagePicker value={p[key]} media={media} uploading={uploading} onUpload={onUpload} onPick={(url) => set(block.type === 'image' && key === 'src' ? { src: url, creditName: '', creditUrl: '' } : { [key]: url })} />
   return (
     <>
       <h4>{blockTypes[block.type].label}</h4>
@@ -186,6 +205,17 @@ function BlockProps({ block, actions, media, onUpload, uploading }) {
       {block.type === 'faq' && (
         <RecordList label="Questions" items={p.items} max={12} addLabel="Add question" blank={{ q: '', a: '' }}
           fields={[{ key: 'q', placeholder: 'Question' }, { key: 'a', placeholder: 'Answer', type: 'area' }]} onChange={(items) => set({ items })} />
+      )}
+      {block.type === 'rows' && (
+        <>
+          <RecordList label="Rows" items={p.items} max={24} addLabel="Add row" blank={{ label: '', detail: '', value: '' }}
+            fields={[{ key: 'label', placeholder: 'Name (e.g. Haircut, Monday)' }, { key: 'detail', placeholder: 'Detail (optional)' }, { key: 'value', placeholder: 'Value on the right (e.g. KES 500, 8am to 6pm)' }]} onChange={(items) => set({ items })} />
+          <SelectField label="Look" value={p.style} onChange={(v) => set({ style: v })} options={[['lines', 'With lines between rows'], ['plain', 'Plain']]} />
+        </>
+      )}
+      {block.type === 'stats' && (
+        <RecordList label="Big numbers" items={p.items} max={6} addLabel="Add number" blank={{ value: '', label: '' }}
+          fields={[{ key: 'value', placeholder: 'Number or short fact (e.g. 24/7)' }, { key: 'label', placeholder: 'What it means' }]} onChange={(items) => set({ items })} />
       )}
       {block.type === 'video' && (
         <>

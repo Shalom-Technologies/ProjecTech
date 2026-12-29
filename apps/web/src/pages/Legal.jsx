@@ -201,7 +201,8 @@ export function Privacy() {
       <p>
         We use one cookie, which keeps you signed in. It is essential to the service, so we do not ask for consent to it. Your published websites do not set
         cookies. We do not use advertising or tracking cookies. Websites built with ProjecTech load their fonts from Google Fonts, so a visitor's browser
-        contacts Google, which can see that visitor's IP address.
+        contacts Google, which can see that visitor's IP address. Stock photos on some sites come from Pixabay, but we keep our own copy of each one, so a visitor's browser does not contact Pixabay
+        to load them.
       </p>
 
       <h2>3. Why we use it</h2>
@@ -224,6 +225,7 @@ export function Privacy() {
         <li><b>Anthropic:</b> receives what you type into the AI assistant, to write drafts for you.</li>
         <li><b>Resend:</b> delivers the emails we send, so it sees the recipient address and the message.</li>
         <li><b>Google Fonts:</b> serves fonts to visitors of published sites, as described above.</li>
+        <li><b>Pixabay:</b> supplies free stock photos. When you build a site with the AI assistant, we send a short description of the photo wanted (such as "fresh bread on a wooden counter"), never your name or account details.</li>
         <li><b>Paystack:</b> processes payments for paid plans. It receives your payment details (such as card or M-Pesa information) directly, and we never see or store them. We receive your payment status, amount and reference.</li>
       </ul>
       <p>

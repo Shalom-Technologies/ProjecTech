@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { createBlock, createSection } from '@sitebuilder/schema'
+import { createBlock, createSection, kitStyle, randomStyle, chooseVariants, remixLayouts, DEFAULT_STYLE } from '@sitebuilder/schema'
 import * as ops from './ops.js'
 import { initHistory, applyUpdate, undo, redo } from './history.js'
 
@@ -93,6 +93,17 @@ export function useEditor(initial) {
     setPage: (id, patch) => update((c) => Object.assign(ops.findPage(c, id), patch), `page:${id}:${Object.keys(patch).join()}`),
     setSeo: (id, description) => update((c) => { ops.findPage(c, id).seo.description = description }, `seo:${id}`),
     applyTheme: (t) => update((c) => { c.theme = { colors: { ...t.colors }, fonts: { ...t.fonts } } }, 'theme:preset'),
+    applyStyle: (kit) => update((c) => { c.theme.style = kitStyle(kit) }, 'style:kit'),
+    setStyle: (patch) => update((c) => { c.theme.style = { ...DEFAULT_STYLE, ...c.theme.style, ...patch, kit: '' } }, `style:${Object.keys(patch).join()}`),
+    // A fresh random look for the same content: no AI, no cost. Card layouts are re-chosen too.
+    shuffleStyle: () => update((c) => {
+      c.theme.style = randomStyle(Math.random, { avoidKit: c.theme.style?.kit || '' })
+      for (const pg of c.pages) pg.sections = chooseVariants(pg.sections.map((s) => ({ ...s, props: { ...s.props, variant: '' } })))
+    }, `style:shuffle:${Math.random()}`),
+    // New layouts, spacing and card arrangements for the same words: no AI, no cost.
+    remixLayout: () => update((c) => {
+      for (const pg of c.pages) pg.sections = remixLayouts(pg.sections)
+    }, `layout:remix:${Math.random()}`),
     setTheme: (path, value) => update((c) => { c.theme[path[0]][path[1]] = value }, `theme:${path.join('.')}`),
     canMove: (delta) => ops.canMove(content, selection, delta),
   }

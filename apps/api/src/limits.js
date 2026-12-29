@@ -8,5 +8,7 @@ export const MAX_VERSIONS = 20
 export const UPLOADS_PER_HOUR = 60
 
 // AI. Each plan's monthly allowance is in plans.js (`ai`). These guard the wallet.
+// The short planning steps (questions, design concepts) cost a fraction of a site, so they have their own, looser, limit.
+export const AI_LIGHT_PER_HOUR = 24
 export const AI_REQUESTS_PER_HOUR = 30 // per user
 export const AI_DEFAULT_DAILY_CAP = 300 // all users together; override with the AI_DAILY_CAP variable

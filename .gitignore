@@ -10,3 +10,4 @@ apps/api/compare-results/
 # Playwright
 test-results/
 playwright-report/
+.scratch/

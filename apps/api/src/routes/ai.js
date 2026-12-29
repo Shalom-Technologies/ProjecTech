@@ -1,8 +1,11 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { sectionSchema, cleanSection, imageSources } from '@sitebuilder/schema'
+import { sectionSchema, cleanSection, imageSources, AI_LIMITS } from '@sitebuilder/schema'
 import { requireUser } from './auth.js'
-import { aiUsage, run, AiError, sectionSystem, sectionUser, SECTION_MAX_TOKENS } from '../lib/ai.js'
+import { aiUsage, run, runLight, AiError, sectionSystem, sectionUser, SECTION_MAX_TOKENS } from '../lib/ai.js'
+import {
+  interviewSystem, interviewUser, parseInterview, conceptsSystem, conceptsUser, parseConcepts, makeSeeds, recentDesigns, answersSchema,
+} from '../lib/design.js'
 
 const ai = new Hono()
 ai.use('*', requireUser)
@@ -15,6 +18,46 @@ ai.use('*', async (c, next) => {
 })
 
 ai.get('/usage', async (c) => c.json(await aiUsage(c.env, c.get('user'))))
+
+const describe = z.object({
+  name: z.string().trim().min(1).max(60),
+  description: z.string().trim().min(10).max(AI_LIMITS.prompt),
+})
+const HEX = /^#[0-9a-fA-F]{6}$/
+
+const fail = (c, err) => {
+  if (err instanceof AiError) return c.json({ error: err.message, code: err.code }, err.status)
+  throw err
+}
+
+// Step 1: what the AI understood, and a few questions. It uses none of the monthly allowance.
+ai.post('/interview', async (c) => {
+  const user = c.get('user')
+  let parsed
+  try { parsed = describe.safeParse(await c.req.json()) } catch { return c.json({ error: 'Invalid request' }, 400) }
+  if (!parsed.success) return c.json({ error: 'Tell us a little more about your business (at least a sentence).' }, 400)
+  try {
+    const out = await runLight(c.env, user, 'interview', { system: interviewSystem(), user: interviewUser(parsed.data.name, parsed.data.description), maxTokens: 2500 }, parseInterview)
+    return c.json(out)
+  } catch (err) { return fail(c, err) }
+})
+
+// Step 2: three different design concepts to pick from. The code chooses how each one is built (style kit, page shape);
+// the AI writes the names, headlines, palettes and fonts.
+ai.post('/concepts', async (c) => {
+  const user = c.get('user')
+  let parsed
+  try { parsed = describe.extend({ answers: answersSchema, brandColor: z.string().regex(HEX).optional() }).safeParse(await c.req.json()) } catch { return c.json({ error: 'Invalid request' }, 400) }
+  if (!parsed.success) return c.json({ error: 'Invalid request' }, 400)
+  const { name, description, answers, brandColor } = parsed.data
+  const recent = await recentDesigns(c.env)
+  const seeds = makeSeeds(recent)
+  try {
+    const concepts = await runLight(c.env, user, 'concepts', { system: conceptsSystem(), user: conceptsUser({ name, description, answers, brandColor, seeds, recent }), maxTokens: 3000 },
+      (json) => parseConcepts(json, seeds, brandColor))
+    return c.json({ concepts })
+  } catch (err) { return fail(c, err) }
+})
 
 const body = z.object({
   mode: z.enum(['edit', 'new']),
