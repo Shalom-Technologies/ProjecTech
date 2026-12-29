@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Check, ArrowLeft } from 'lucide-react'
 import { PLANS, PLAN_ORDER, planFeatures } from '@sitebuilder/schema'
 import { api } from '../api.js'
-import { useAuth } from '../auth.jsx'
-import Logo from '../components/Logo.jsx'
-import '../styles/dashboard.css'
+import AppLayout from '../components/AppLayout.jsx'
 
 const mb = (b) => (b >= 1024 * 1048576 ? `${(b / (1024 * 1048576)).toFixed(1)} GB` : `${(b / 1048576).toFixed(b < 10 * 1048576 ? 1 : 0)} MB`)
 
@@ -24,8 +22,6 @@ const kes = (n) => `KES ${n.toLocaleString()}`
 const STATUS = { success: 'Paid', pending: 'Waiting', failed: 'Not completed', abandoned: 'Not completed', rejected: 'Rejected' }
 
 export default function Plans() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [bill, setBill] = useState(null)
   const [error, setError] = useState('')
@@ -58,14 +54,7 @@ export default function Plans() {
   }
 
   return (
-    <div className="dash">
-      <header className="dash-bar">
-        <Logo to="/dashboard" />
-        <div className="dash-bar-r">
-          <span>{user.email}</span>
-          <button className="btn" onClick={async () => { await logout(); navigate('/login') }}>Log out</button>
-        </div>
-      </header>
+    <AppLayout>
       <main className="dash-main">
         <Link to="/dashboard" className="back"><ArrowLeft size={16} /> My sites</Link>
         <h1>Plans</h1>
@@ -150,6 +139,6 @@ export default function Plans() {
           </>
         )}
       </main>
-    </div>
+    </AppLayout>
   )
 }

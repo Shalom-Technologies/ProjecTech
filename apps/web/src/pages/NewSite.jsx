@@ -5,16 +5,14 @@ import { SiteView } from '@sitebuilder/renderer'
 import '@sitebuilder/renderer/site.css'
 import { templates, createSiteFromTemplate } from '@sitebuilder/schema'
 import { api } from '../api.js'
-import { useAuth } from '../auth.jsx'
-import Logo from '../components/Logo.jsx'
 import PlansLink from '../components/PlansLink.jsx'
 import AiWizard from '../components/AiWizard.jsx'
+import Scaled from '../components/Scaled.jsx'
 import { takeStart } from './landing/content.js'
-import '../styles/dashboard.css'
+import AppLayout from '../components/AppLayout.jsx'
 
 // Its own screen for starting a new site: pick how to start, then (for the AI) answer a few questions and choose a look.
 export default function NewSite() {
-  const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [errorCode, setErrorCode] = useState('')
@@ -61,14 +59,7 @@ export default function NewSite() {
   const atLimit = usage && usage.sites >= usage.limits.sites
 
   return (
-    <div className="dash">
-      <header className="dash-bar">
-        <Logo to="/dashboard" />
-        <div className="dash-bar-r">
-          <Link to="/account" className="dash-email" title="Your account">{user.email}</Link>
-          <button className="btn" onClick={async () => { await logout(); navigate('/login') }}>Log out</button>
-        </div>
-      </header>
+    <AppLayout>
       <main className="dash-main new-main">
         <Link to="/dashboard" className="back-link"><ArrowLeft size={16} /> My sites</Link>
         <h1>{wizard ? 'Design your site' : 'Create a new site'}</h1>
@@ -111,7 +102,7 @@ export default function NewSite() {
           </form>
         )}
       </main>
-    </div>
+    </AppLayout>
   )
 }
 
@@ -123,9 +114,9 @@ function TemplateCard({ id, title, text, selected, onPick, disabled }) {
   return (
     <label className={`tpl-card ${selected ? 'on' : ''} ${disabled ? 'off' : ''}`}>
       <input type="radio" name="template" value={id} checked={selected} disabled={disabled} onChange={() => onPick(id)} />
-      <div className="tpl-thumb" aria-hidden="true" inert>
-        {site ? <div className="tpl-scale"><SiteView site={site} pageId={site.pages[0].id} /></div> : id === 'ai' ? <Sparkles size={34} /> : <span>Blank page</span>}
-      </div>
+      {site
+        ? <Scaled className="tpl-thumb"><SiteView site={site} pageId={site.pages[0].id} /></Scaled>
+        : <div className="tpl-thumb" aria-hidden="true">{id === 'ai' ? <Sparkles size={34} /> : <span>Blank page</span>}</div>}
       <b>{title}</b>
       <small>{text}</small>
     </label>

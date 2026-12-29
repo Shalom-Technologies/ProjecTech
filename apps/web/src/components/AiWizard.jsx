@@ -3,6 +3,7 @@ import { Sparkles, Upload, ArrowLeft } from 'lucide-react'
 import { SiteView } from '@sitebuilder/renderer'
 import { createBlankSite, createSection } from '@sitebuilder/schema'
 import { api } from '../api.js'
+import Scaled from './Scaled.jsx'
 
 // The steps between "Build my site" and the editor: a few questions, a choice of three looks, then the build.
 // Every question is optional, and every step can be skipped, so nobody is forced through it.
@@ -189,7 +190,7 @@ export default function AiWizard({ name, description, onBack, onBuild, busy, err
             {concepts.map((c, i) => (
               <label key={i} className={`wiz-concept ${pick === i ? 'on' : ''}`}>
                 <input type="radio" name="concept" checked={pick === i} onChange={() => setPick(i)} />
-                <div className="wiz-thumb" aria-hidden="true" inert><div className="wiz-scale"><SiteView site={sample(c, name)} pageId="" /></div></div>
+                <Scaled className="wiz-thumb"><SiteView site={sample(c, name)} pageId="" /></Scaled>
                 <b>{c.name}</b>
                 <small>{c.mood}</small>
               </label>

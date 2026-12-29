@@ -1,19 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { PLANS } from '@sitebuilder/schema'
 import { api } from '../api.js'
-import { useAuth } from '../auth.jsx'
-import Logo from '../components/Logo.jsx'
-import '../styles/dashboard.css'
+import AppLayout from '../components/AppLayout.jsx'
 
 const fullDate = (sec) => new Date(sec * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // Paystack sends people back here after they pay (or give up). We ask the server, which asks Paystack, what happened.
 export default function BillingReturn() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
   const [params] = useSearchParams()
   const reference = params.get('reference') || params.get('trxref') || ''
   const [state, setState] = useState({ phase: reference ? 'checking' : 'missing' })
@@ -43,14 +39,7 @@ export default function BillingReturn() {
 
   const s = state
   return (
-    <div className="dash">
-      <header className="dash-bar">
-        <Logo to="/dashboard" />
-        <div className="dash-bar-r">
-          <span>{user.email}</span>
-          <button className="btn" onClick={async () => { await logout(); navigate('/login') }}>Log out</button>
-        </div>
-      </header>
+    <AppLayout>
       <main className="dash-main">
         <div className="bill-box" role="status" aria-live="polite">
           {s.phase === 'checking' && (<><Clock size={40} aria-hidden="true" /><h1>Checking your payment...</h1><p>This usually takes a few seconds. Please do not close this page.</p></>)}
@@ -97,6 +86,6 @@ export default function BillingReturn() {
           )}
         </div>
       </main>
-    </div>
+    </AppLayout>
   )
 }

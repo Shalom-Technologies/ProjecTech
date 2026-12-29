@@ -3,11 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
-import Logo from '../components/Logo.jsx'
-import '../styles/dashboard.css'
+import AppLayout from '../components/AppLayout.jsx'
 
 export default function Account() {
-  const { user, logout, refresh } = useAuth()
+  const { user, refresh } = useAuth()
   const navigate = useNavigate()
   const [pw, setPw] = useState({ current: '', next: '' })
   const [pwMsg, setPwMsg] = useState(null) // { ok, text }
@@ -50,14 +49,7 @@ export default function Account() {
   }
 
   return (
-    <div className="dash">
-      <header className="dash-bar">
-        <Logo to="/dashboard" />
-        <div className="dash-bar-r">
-          <span>{user.email}</span>
-          <button className="btn" onClick={async () => { await logout(); navigate('/login') }}>Log out</button>
-        </div>
-      </header>
+    <AppLayout>
       <main className="dash-main">
         <Link to="/dashboard" className="back"><ArrowLeft size={16} /> My sites</Link>
         <h1>Your account</h1>
@@ -79,10 +71,10 @@ export default function Account() {
         <form className="panel" onSubmit={changePassword}>
           <h3>Change your password</h3>
           <label className="field">Current password
-            <input type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} required />
+            <input className="input" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} required />
           </label>
           <label className="field">New password
-            <input type="password" autoComplete="new-password" minLength={8} maxLength={128} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required />
+            <input className="input" type="password" autoComplete="new-password" minLength={8} maxLength={128} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required />
           </label>
           <small className="muted">At least 8 characters. A few words put together is strong and easy to remember.</small>
           {pwMsg && <p role={pwMsg.ok ? 'status' : 'alert'} className={`alert ${pwMsg.ok ? 'alert-info' : 'alert-error'}`}>{pwMsg.text}</p>}
@@ -97,7 +89,7 @@ export default function Account() {
           ) : (
             <form onSubmit={deleteAccount}>
               <label className="field">Type your password to confirm
-                <input type="password" autoComplete="current-password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value })} required autoFocus />
+                <input className="input" type="password" autoComplete="current-password" value={del.password} onChange={(e) => setDel({ ...del, password: e.target.value })} required autoFocus />
               </label>
               {del.error && <p role="alert" className="alert alert-error">{del.error}</p>}
               <div className="acct-row">
@@ -108,6 +100,6 @@ export default function Account() {
           )}
         </section>
       </main>
-    </div>
+    </AppLayout>
   )
 }

@@ -4,7 +4,7 @@ import { ArrowLeft, Trash2, Upload } from 'lucide-react'
 import { api, uploadImage } from '../api.js'
 import { formatBytes } from '../components/format.js'
 import DomainPanel from '../components/DomainPanel.jsx'
-import '../styles/dashboard.css'
+import AppLayout from '../components/AppLayout.jsx'
 
 // Temporary site page. The drag-and-drop editor replaces the middle of this in Phase 6.
 export default function SiteDetails() {
@@ -86,11 +86,11 @@ export default function SiteDetails() {
     navigate('/dashboard')
   }
 
-  if (!site) return <main className="dash-main">{error ? <p className="alert alert-error">{error}</p> : <p>Loading...</p>}</main>
+  if (!site) return <AppLayout><main className="dash-main">{error ? <p className="alert alert-error">{error}</p> : <p>Loading...</p>}</main></AppLayout>
 
   const pct = usage ? Math.min(100, (usage.storageBytes / usage.limits.storageBytes) * 100) : 0
   return (
-    <div className="dash">
+    <AppLayout>
       <main className="dash-main">
         <Link to="/dashboard" className="back"><ArrowLeft size={16} /> My sites</Link>
         <h1>{site.name}</h1>
@@ -148,6 +148,6 @@ export default function SiteDetails() {
 
         <button className="btn danger" onClick={removeSite}>Delete this site</button>
       </main>
-    </div>
+    </AppLayout>
   )
 }
