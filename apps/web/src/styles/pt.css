@@ -196,3 +196,19 @@
   .pt .btn { width: 100%; } .pt-head .btn { width: auto; }
 }
 .pt-narrow form + p { margin-top: 24px; }
+
+/* Examples, Domains and Help */
+.pt-page-h1 { font: 600 56px/60px var(--pt-head); letter-spacing: -0.02em; margin-bottom: 24px; }
+.pt-col-4 { grid-column: 1 / span 4; } .pt-col-5 { grid-column: 1 / span 5; } .pt-col-7 { grid-column: 1 / span 7; }
+.pt-col-5b { grid-column: 8 / -1; } .pt-col-7b { grid-column: 6 / -1; }
+.pt-ex-text { grid-column: 1 / span 5; align-self: start; } .pt-ex-view { grid-column: 7 / span 6; }
+.pt-ex-h3 { font: 600 18px/24px var(--pt-head); margin: 24px 0 8px; }
+.pt-ex-list { margin: 0 0 24px; padding: 0; list-style: none; border-top: 1px solid var(--pt-text); }
+.pt-ex-list li { padding: 10px 0; border-bottom: 1px solid var(--pt-border); }
+.pt-real { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.pt-real img { width: 100%; display: block; margin-bottom: 8px; border: 1px solid var(--pt-text); }
+.pt-real span { display: block; }
+.pt-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 32px; font: 600 20px/28px var(--pt-head); }
+.pt-ans p { max-width: 62ch; }
+@media (max-width: 1023px) { .pt-ex-text, .pt-ex-view { grid-column: 1 / -1; } .pt-page-h1 { font-size: 44px; line-height: 50px; } }
+@media (max-width: 767px) { .pt-page-h1 { font-size: 36px; line-height: 40px; } .pt-real { grid-template-columns: 1fr; } }

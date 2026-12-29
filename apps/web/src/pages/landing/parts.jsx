@@ -127,7 +127,7 @@ export function Address({ name }) {
           <input className="input" value={v} onChange={(e) => setV(e.target.value)} placeholder={slug} maxLength={30} />
         </label>
       </div>
-      <div className="pt-table-wrap">
+      <div className="pt-table-wrap" tabIndex={0} role="region" aria-label="Addresses and what they are">
         <table className="pt-table">
           <thead><tr><th scope="col">Address</th><th scope="col">What it is</th><th scope="col">Plan</th></tr></thead>
           <tbody>
@@ -169,7 +169,7 @@ export function PriceTable({ surface }) {
   const { user } = useAuth()
   const go = user ? '/plans' : '/signup'
   return (
-    <div className="pt-table-wrap">
+    <div className="pt-table-wrap" tabIndex={0} role="region" aria-label="Plans and what each includes">
       <table className={`pt-table ${surface ? 'on-surface' : ''}`}>
         <caption className="sr">Plans and what each includes</caption>
         <thead>

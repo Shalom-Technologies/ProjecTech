@@ -180,3 +180,7 @@
 }
 .pt .app-body .alert { display: block; }
 .pt .dash-verify, .pt .dash-verify.alert { display: flex; }
+
+.pt .ver-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--pt-text); }
+.pt .ver-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--pt-border); }
+.pt .ver-list .btn { height: 44px; font-size: 16px; padding: 0 16px; }
