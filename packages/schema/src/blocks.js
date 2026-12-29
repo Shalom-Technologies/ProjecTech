@@ -27,8 +27,9 @@ export const blockTypes = {
   },
   image: {
     label: 'Image',
-    defaults: { src: '', alt: '', rounded: true },
-    schema: z.object({ src: url, alt: z.string().max(200), rounded: z.boolean() }),
+    // creditName and creditUrl are set when the photo came from Pixabay, so the page can credit the photographer.
+    defaults: { src: '', alt: '', rounded: true, creditName: '', creditUrl: '' },
+    schema: z.object({ src: url, alt: z.string().max(200), rounded: z.boolean(), creditName: z.string().max(100).default(''), creditUrl: url.default('') }),
   },
   button: {
     label: 'Button',
@@ -68,6 +69,22 @@ export const blockTypes = {
     label: 'Questions',
     defaults: { items: [{ q: 'A common question?', a: 'A clear, short answer.' }] },
     schema: z.object({ items: z.array(z.object({ q: z.string().max(200), a: z.string().max(1000) })).max(12) }),
+  },
+  // A general list of rows: each has a name, an optional detail line and an optional value on the right.
+  // It fits a menu, a price list, opening hours, a timetable, a team, delivery areas or payment details.
+  rows: {
+    label: 'Rows (list with values)',
+    defaults: { items: [{ label: 'Item', detail: '', value: '' }], style: 'lines' },
+    schema: z.object({
+      items: z.array(z.object({ label: z.string().max(80), detail: z.string().max(200).default(''), value: z.string().max(40).default('') })).max(24),
+      style: z.enum(['lines', 'plain']).default('lines'),
+    }),
+  },
+  // A strip of big numbers or short facts, e.g. "24/7" and "Open every day".
+  stats: {
+    label: 'Big numbers',
+    defaults: { items: [{ value: '24/7', label: 'Open every day' }] },
+    schema: z.object({ items: z.array(z.object({ value: z.string().max(20), label: z.string().max(80) })).max(6) }),
   },
   video: {
     label: 'YouTube video',
@@ -109,13 +126,18 @@ export const sectionPropsSchema = z.object({
   align,
   columns: z.number().int().min(1).max(4),
   // split puts all blocks but the last beside the last one when it is an image or video (splitReverse swaps the sides)
-  layout: z.enum(['stack', 'split', 'splitReverse']).default('stack'),
+  // rail: the opening text sits in a narrow left column, the rest on the right (sticky keeps that column in view while scrolling)
+  // asym: everything but the last block in a wide left column, the last block in a narrow right one
+  // bleed: pictures run edge to edge; indent: content set in from the left behind a thin rule
+  layout: z.enum(['stack', 'split', 'splitReverse', 'rail', 'sticky', 'asym', 'bleed', 'indent']).default('stack'),
   width: z.enum(['normal', 'narrow']).default('normal'),
   // the part after # in a link that jumps to this section, e.g. "menu" for #menu. Empty = the section's type.
   anchor: z.string().regex(/^[a-z0-9-]{0,40}$/).default(''),
+  // how a row of cards is laid out: '' (grid), list, lines, bento or stagger
+  variant: z.enum(['', 'list', 'lines', 'bento', 'stagger']).default(''),
 })
 
-const sectionDefaults = { background: '', color: '', backgroundImage: '', overlay: 0, paddingY: 'l', align: 'left', columns: 1, layout: 'stack', width: 'normal', anchor: '' }
+const sectionDefaults = { background: '', color: '', backgroundImage: '', overlay: 0, paddingY: 'l', align: 'left', columns: 1, layout: 'stack', width: 'normal', anchor: '', variant: '' }
 
 const B = (type, props) => ({ type, props })
 
@@ -240,6 +262,19 @@ export const sectionPresets = {
     label: 'Testimonials', group: 'Content',
     props: { paddingY: 'l', columns: 3 },
     blocks: () => [B('quote', {}), B('quote', {}), B('quote', {})],
+  },
+  rows: {
+    label: 'List with values (prices, menu, hours)', group: 'Content',
+    props: { paddingY: 'l', width: 'narrow' },
+    blocks: () => [
+      B('heading', { text: 'Prices', level: 2 }),
+      B('rows', { items: [{ label: 'First item', detail: 'A short description', value: 'KES 500' }, { label: 'Second item', detail: 'A short description', value: 'KES 800' }, { label: 'Third item', detail: '', value: 'KES 1,200' }] }),
+    ],
+  },
+  stats: {
+    label: 'Big numbers', group: 'Content',
+    props: { paddingY: 'l', align: 'center', columns: 1 },
+    blocks: () => [B('stats', { items: [{ value: '[Add]', label: 'A short fact' }, { value: '[Add]', label: 'Another fact' }, { value: '[Add]', label: 'One more' }] })],
   },
   faq: {
     label: 'Questions', group: 'Content',

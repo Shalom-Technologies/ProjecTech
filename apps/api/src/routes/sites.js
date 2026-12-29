@@ -7,7 +7,10 @@ import { isValidSubdomain, uniqueSubdomain } from '../lib/slug.js'
 import { sniffImage } from '../lib/images.js'
 import { publishSite, unpublishSite, publicOrigin } from '../lib/publish.js'
 import { liveOrigin, removeHostname } from '../lib/domains.js'
-import { run, AiError, generateSystem, generateUser, GENERATE_MAX_TOKENS } from '../lib/ai.js'
+import { run, runLight, AiError, generateSystem, generateUser, pickDirection, GENERATE_MAX_TOKENS } from '../lib/ai.js'
+import { fillPhotos } from '../lib/photos.js'
+import { polishCopy } from '../lib/polish.js'
+import { conceptSchema, answersSchema, buildExtra, conceptDirection, rememberDesign, recentDesigns, planSystem, planUser, parsePlan, planText } from '../lib/design.js'
 import { planFor, MAX_CONTENT_BYTES, SNAPSHOT_INTERVAL, MAX_VERSIONS, UPLOADS_PER_HOUR } from '../limits.js'
 
 const sites = new Hono()
@@ -63,6 +66,9 @@ sites.post('/', async (c) => {
     name: nameField,
     templateId: z.enum(['blank', 'ai', ...Object.keys(templates)]).default('blank'),
     prompt: z.string().trim().max(AI_LIMITS.prompt).optional(),
+    // From the multi-step flow: the owner's answers and the design concept they picked
+    answers: answersSchema.optional(),
+    concept: conceptSchema.optional(),
   }))
   if (error) return error
   if (data.templateId === 'ai' && (data.prompt || '').length < 10) {
@@ -80,7 +86,23 @@ sites.post('/', async (c) => {
   if (data.templateId === 'ai') {
     // The site is only created if the AI succeeds, so a failure never uses up the user's site allowance.
     try {
-      built = await run(c.env, user, 'generate', { system: generateSystem(), user: generateUser(data.name, data.prompt), maxTokens: GENERATE_MAX_TOKENS }, (spec) => buildAiSite(spec, data.name))
+      const { concept } = data
+      const answers = data.answers || []
+      // First a short plan (what does a visitor want to know, so which sections?). If it fails, the build goes ahead without it.
+      let plan = ''
+      let minSections = 1
+      try {
+        const recent = await recentDesigns(c.env)
+        const planned = await runLight(c.env, user, 'plan', { system: planSystem(), user: planUser({ name: data.name, description: data.prompt, answers, concept, recentOpenings: recent.map((r) => r.opening) }), maxTokens: 2500 }, parsePlan)
+        plan = planText(planned)
+        minSections = Math.max(2, planned.sections.length - 3)
+      } catch (err) {
+        console.warn('[ai] planning step skipped:', err?.message)
+      }
+      const prompt = generateUser(data.name, data.prompt, concept ? conceptDirection(concept) : pickDirection(), buildExtra({ answers, concept }) + plan)
+      built = await run(c.env, user, 'generate', { system: generateSystem(), user: prompt, maxTokens: GENERATE_MAX_TOKENS }, (spec) => buildAiSite(spec, data.name, concept, minSections))
+      await polishCopy(c.env, user, built).catch((e) => console.warn('[ai] copy polish skipped:', e?.message))
+      await rememberDesign(c.env, built).catch((e) => console.warn('[ai] could not remember the design:', e?.message))
     } catch (err) {
       if (err instanceof AiError) return c.json({ error: err.message, code: err.code }, err.status)
       console.error('[ai] could not build a site', err?.message)
@@ -97,6 +119,16 @@ sites.post('/', async (c) => {
       .bind(id, user.id, data.name, subdomain, content, t, t, t).run()
   } catch {
     return c.json({ error: 'Could not create the site. Please try again.' }, 409)
+  }
+  // AI sites get real stock photos for their empty image slots. The pictures belong to the site, so this comes after it exists.
+  if (data.templateId === 'ai') {
+    try {
+      const u = await usage(c, user)
+      const placed = await fillPhotos(c.env, built, { siteId: id, userId: user.id, budget: Math.max(0, u.limits.storageBytes - u.storageBytes) })
+      if (placed) await c.env.DB.prepare('UPDATE sites SET content = ? WHERE id = ?').bind(JSON.stringify(built), id).run()
+    } catch (e) {
+      console.warn('[photos] skipped:', e?.message)
+    }
   }
   return c.json({ site: { id, name: data.name, subdomain, version: 1, createdAt: t, updatedAt: t } }, 201)
 })

@@ -1,10 +1,15 @@
 import { z } from 'zod'
 import { FONT_NAMES } from './fonts.js'
 import { blockTypes, sectionPropsSchema, sectionDefaults, createSection } from './blocks.js'
+import { styleSchema, DEFAULT_STYLE } from './style.js'
 
 export * from './blocks.js'
 export * from './fonts.js'
 export * from './themes.js'
+export * from './style.js'
+export * from './rhythm.js'
+export * from './cliches.js'
+export * from './patterns.js'
 export * from './templates.js'
 export * from './ai.js'
 export * from './plans.js'
@@ -56,6 +61,8 @@ export const themeSchema = z.object({
     heading: z.enum(FONT_NAMES),
     body: z.enum(FONT_NAMES),
   }),
+  // How the page is built (corners, cards, buttons, ...). Sites made before this existed get the old look.
+  style: styleSchema.default(DEFAULT_STYLE),
 })
 
 export const siteSchema = z.object({

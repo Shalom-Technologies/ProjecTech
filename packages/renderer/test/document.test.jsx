@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { createSiteFromTemplate, createSection, createBlankSite } from '@sitebuilder/schema'
+import { createSiteFromTemplate, createSection, createBlankSite, createBlock } from '@sitebuilder/schema'
 import { renderDocument, robotsTxt, sitemapXml, fontsHref, BADGE_MARKER } from '../src/document.jsx'
 import { siteCss } from '../src/siteCss.generated.js'
 
@@ -64,5 +64,54 @@ describe('published pages', () => {
     expect(xml).toContain(`<loc>${origin}/</loc>`)
     expect(xml).toContain(`<loc>${origin}/about</loc>`)
     expect(xml).toContain('2023-11-1')
+  })
+})
+
+describe('rows and big numbers', () => {
+  const page = (sections) => { const site = createBlankSite('Test'); site.pages[0].sections = sections; return { site, page: site.pages[0] } }
+
+  it('draws a price list and a numbers strip', () => {
+    const rows = createSection('rows')
+    rows.blocks[1].props.items = [{ label: 'Haircut', detail: 'Includes a wash', value: 'KES 300' }, { label: 'Beard trim', detail: '', value: '' }]
+    const html = renderDocument({ ...page([rows, createSection('stats')]), origin })
+    expect(html).toContain('sv-rows')
+    expect(html).toContain('Haircut')
+    expect(html).toContain('Includes a wash')
+    expect(html).toContain('KES 300')
+    expect(html).toContain('sv-stats')
+    expect(html).toContain('sv-stat-value')
+    // a row with no value draws no empty value cell
+    expect(html.match(/class="sv-row-value"/g)).toHaveLength(1)
+  })
+
+  it('escapes whatever is written in them', () => {
+    const rows = createSection('rows')
+    rows.blocks[1].props.items = [{ label: '<script>alert(1)</script>', detail: '<img src=x onerror=alert(1)>', value: '"><b>' }]
+    const html = renderDocument({ ...page([rows]), origin })
+    expect(html).not.toContain('<script>alert')
+    expect(html).not.toContain('<img src=x')
+    expect(html).toContain('&lt;script&gt;')
+  })
+})
+
+describe('photo credits', () => {
+  const withPhoto = (props) => {
+    const site = createBlankSite('Credit test')
+    site.pages[0].sections = [{ ...createSection('hero'), blocks: [createBlock('image', { src: '/api/media/abc', alt: 'bread', ...props })] }]
+    return renderDocument({ site, page: site.pages[0], origin: 'https://credit.projectech.dev' })
+  }
+  it('credits Pixabay photographers and links to Pixabay', () => {
+    const html = withPhoto({ creditName: 'Ada Lovelace', creditUrl: 'https://pixabay.com/users/ada-1/' })
+    expect(html).toContain('Photos by')
+    expect(html).toContain('href="https://pixabay.com/users/ada-1/"')
+    expect(html).toContain('href="https://pixabay.com"')
+  })
+  it('shows no credit line for the owner\'s own pictures', () => {
+    expect(withPhoto({ src: '/api/media/mine.png' })).not.toContain('Photos by')
+  })
+  it('does not link a photographer address that is not on Pixabay', () => {
+    const html = withPhoto({ creditName: 'Mallory', creditUrl: 'https://evil.example/' })
+    expect(html).toContain('Mallory')
+    expect(html).not.toContain('evil.example')
   })
 })

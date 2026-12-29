@@ -1,4 +1,4 @@
-import { blockTypes, sectionDefaults, safeUrl, fontStack, contrast } from '@sitebuilder/schema'
+import { blockTypes, sectionDefaults, safeUrl, fontStack, contrast, readableAccent, DEFAULT_STYLE } from '@sitebuilder/schema'
 import EditableText from './EditableText.jsx'
 
 const SOCIAL_LABEL = { whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', x: 'X', tiktok: 'TikTok', linkedin: 'LinkedIn', youtube: 'YouTube', email: 'Email', phone: 'Call' }
@@ -9,9 +9,31 @@ const cssUrl = (u) => `url("${encodeURI(safeUrl(u)).replace(/["()\\]/g, (c) => '
 // Renders one page of a site. Used by the editor canvas (with `edit`) and by publishing (without).
 //   edit = { selected: { kind, id } | null, onSelect({ kind, id }), onText(blockId, prop, value), Handle? }
 //   Handle is an optional component the editor supplies to show a drag grip on the selected item.
+// Photos that came from Pixabay are credited at the foot of the page (not required by its licence, but kindly asked).
+function PhotoCredits({ page }) {
+  const seen = new Map()
+  const walk = (blocks) => { for (const b of blocks || []) { if (b.type === 'image' && b.props.src && b.props.creditName) seen.set(b.props.creditName, b.props.creditUrl)} }
+  for (const s of page.sections) walk(s.blocks)
+  if (!seen.size) return null
+  const names = [...seen.entries()].slice(0, 8)
+  return (
+    <p className="sv-credits">
+      Photos by{' '}
+      {names.map(([name, link], i) => (
+        <span key={name}>
+          {i > 0 && (i === names.length - 1 ? ' and ' : ', ')}
+          {/^https:\/\/pixabay\.com\//.test(link) ? <a href={link} rel="noopener noreferrer" target="_blank">{name}</a> : name}
+        </span>
+      ))}
+      {' on '}<a href="https://pixabay.com" rel="noopener noreferrer" target="_blank">Pixabay</a>
+    </p>
+  )
+}
+
 export default function SiteView({ site, pageId, edit }) {
   const page = site.pages.find((p) => p.id === pageId) || site.pages[0]
   const { colors, fonts } = site.theme
+  const style = { ...DEFAULT_STYLE, ...site.theme.style }
   const vars = {
     '--sv-primary': colors.primary,
     // Text on top of the main colour: white or near-black, whichever is easier to read.
@@ -33,11 +55,20 @@ export default function SiteView({ site, pageId, edit }) {
     <div
       className={`sv ${edit ? 'sv-edit' : ''}`}
       style={vars}
+      data-corners={style.corners}
+      data-cards={style.cards}
+      data-buttons={style.buttons}
+      data-headings={style.headings}
+      data-density={style.density}
+      data-edges={style.edges}
+      data-texture={style.texture === 'none' ? undefined : style.texture}
+      data-signature={style.signature}
       onClick={edit ? () => edit.onSelect({ kind: 'page', id: page.id }) : undefined}
     >
       {page.sections.map((section, i) => (
-        <Section key={section.id} section={section} edit={edit} anchor={anchors[i]} />
+        <Section key={section.id} section={section} edit={edit} anchor={anchors[i]} layer={page.sections.length - i} theme={site.theme} />
       ))}
+      <PhotoCredits page={page} />
       {edit && page.sections.length === 0 && (
         <div className="sv-empty">This page is empty. Add a section from the left panel.</div>
       )}
@@ -65,14 +96,20 @@ function Resizer({ height, onChange }) {
 
 const isSel = (edit, kind, id) => edit?.selected?.kind === kind && edit.selected.id === id
 
-function Section({ section, edit, anchor }) {
+function Section({ section, edit, anchor, layer, theme }) {
   const p = { ...sectionDefaults, ...section.props }
   const selected = isSel(edit, 'section', section.id)
-  const style = {}
+  const style = { zIndex: layer } // earlier sections sit above later ones, so a shaped edge shows the next section beneath it
   if (p.background === 'primary') style.background = 'var(--sv-primary)'
   else if (p.background) style.background = p.background
   if (p.color) style.color = p.color
   if (p.background === 'primary') style.color = 'var(--sv-on-primary)'
+  // The brand colour as readable small text on this section's own background (a photo background is left alone)
+  if (p.background !== 'primary' && !p.backgroundImage) {
+    const bg = /^#[0-9a-fA-F]{6}$/.test(p.background) ? p.background : theme.colors.background
+    const ink = /^#[0-9a-fA-F]{6}$/.test(p.color) ? p.color : theme.colors.text
+    style['--sv-accent'] = readableAccent(theme.colors.primary, bg, ink)
+  }
   if (p.backgroundImage) {
     const shade = p.overlay > 0 ? `linear-gradient(rgba(0,0,0,${p.overlay / 100}), rgba(0,0,0,${p.overlay / 100})), ` : ''
     style.backgroundImage = `${shade}${cssUrl(p.backgroundImage)}`
@@ -84,10 +121,17 @@ function Section({ section, edit, anchor }) {
   const media = section.blocks[section.blocks.length - 1]
   const split = (p.layout === 'split' || p.layout === 'splitReverse') && section.blocks.length >= 2 && ['image', 'video'].includes(media.type) && (edit || media.props.src || media.props.videoId)
   const cards = section.blocks.filter((b) => b.type === 'card')
+  // Two-column layouts that need no picture: where the first column ends depends on the layout.
+  const lead = section.blocks.findIndex((b) => !['heading', 'text'].includes(b.type) || (b.type === 'text' && !['kicker', 'lead'].includes(b.props.style)))
+  const railEnd = lead === -1 ? section.blocks.length : Math.max(1, Math.min(lead + (section.blocks[lead]?.type === 'heading' ? 1 : 0), 3))
+  const twoCol = section.blocks.length >= 2 && (
+    (['rail', 'sticky'].includes(p.layout) && railEnd < section.blocks.length && { at: railEnd }) ||
+    (p.layout === 'asym' && { at: section.blocks.length - 1 })) || null
   return (
     <section
       data-bg={p.background === 'primary' ? 'primary' : undefined}
-      className={`sv-section sv-pad-${p.paddingY} sv-align-${p.align} ${p.width === 'narrow' ? 'sv-narrow' : ''} ${selected ? 'sv-selected' : ''}`}
+      data-variant={cards.length >= 3 && p.variant && (p.variant !== 'bento' || cards.length === 4) ? p.variant : undefined}
+      className={`sv-section sv-pad-${p.paddingY} sv-align-${p.align} ${p.width === 'narrow' ? 'sv-narrow' : ''} ${p.layout === 'bleed' ? 'sv-bleed' : ''} ${p.layout === 'indent' ? 'sv-indent' : ''} ${selected ? 'sv-selected' : ''}`}
       style={style}
       id={anchor}
       data-sv-id={section.id}
@@ -95,7 +139,14 @@ function Section({ section, edit, anchor }) {
     >
       {selected && <span className="sv-tag">Section</span>}
       {selected && edit.Handle && <edit.Handle kind="section" id={section.id} label="section" />}
-      {split ? (
+      {twoCol ? (
+        <div className={`sv-grid sv-2col sv-2col-${p.layout}`}>
+          <div className="sv-col-a">{section.blocks.slice(0, twoCol.at).map((block) => <Block key={block.id} block={block} edit={edit} />)}</div>
+          <div className={`sv-col-b sv-cols-${p.layout === 'asym' ? 1 : p.columns}`}>
+            {section.blocks.slice(twoCol.at).map((block) => <Block key={block.id} block={block} edit={edit} number={block.type === 'card' ? cards.indexOf(block) + 1 : 0} />)}
+          </div>
+        </div>
+      ) : split ? (
         <div className={`sv-grid sv-split ${p.layout === 'splitReverse' ? 'sv-split-rev' : ''}`}>
           <div className="sv-split-main">
             {section.blocks.slice(0, -1).map((block) => <Block key={block.id} block={block} edit={edit} />)}
@@ -210,6 +261,27 @@ function Block({ block, edit, number = 0 }) {
         </div>
       )
       break
+    case 'rows':
+      body = (
+        <div className={`sv-rows sv-rows-${p.style}`}>
+          {p.items.map((it, i) => (
+            <div className="sv-row" key={i}>
+              <div className="sv-row-main"><b>{it.label}</b>{it.detail && <span>{it.detail}</span>}</div>
+              {it.value && <span className="sv-row-value">{it.value}</span>}
+            </div>
+          ))}
+        </div>
+      )
+      break
+    case 'stats':
+      body = (
+        <div className="sv-stats">
+          {p.items.map((it, i) => (
+            <div className="sv-stat" key={i}><span className="sv-stat-value">{it.value}</span><span className="sv-stat-label">{it.label}</span></div>
+          ))}
+        </div>
+      )
+      break
     case 'faq':
       body = (
         <div className="sv-faq">
@@ -265,11 +337,13 @@ function Block({ block, edit, number = 0 }) {
     default:
       return null
   }
-  if (!edit) return <div className={`sv-block sv-b-${block.type}`}>{body}</div>
+  const cardN = block.type === 'card' && number ? number : undefined
+  if (!edit) return <div className={`sv-block sv-b-${block.type}`} data-card-n={cardN}>{body}</div>
   return (
     <div
       className={`sv-block sv-b-${block.type} ${selected ? 'sv-selected' : ''}`}
       data-sv-id={block.id}
+      data-card-n={cardN}
       onClick={(e) => { e.stopPropagation(); edit.onSelect({ kind: 'block', id: block.id }) }}
     >
       {selected && <span className="sv-tag" contentEditable={false}>{def.label}</span>}

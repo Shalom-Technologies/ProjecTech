@@ -11,6 +11,7 @@ import Account from './pages/Account.jsx'
 import BillingReturn from './pages/BillingReturn.jsx'
 import { Terms, Privacy, AcceptableUse } from './pages/Legal.jsx'
 import Activity from './pages/Activity.jsx'
+import NewSite from './pages/NewSite.jsx'
 import SiteDetails from './pages/SiteDetails.jsx'
 import Editor from './editor/Editor.jsx'
 import Landing from './pages/Landing.jsx'
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+          <Route path="/sites/new" element={<RequireAuth><NewSite /></RequireAuth>} />
           <Route path="/sites/:id/activity" element={<RequireAuth><Activity /></RequireAuth>} />
           <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/plans" element={<RequireAuth><Plans /></RequireAuth>} />
