@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Sparkles, Upload, ArrowLeft } from 'lucide-react'
 import { SiteView } from '@sitebuilder/renderer'
+import '../fonts-sites.js'
 import { createBlankSite, createSection } from '@sitebuilder/schema'
 import { api } from '../api.js'
 import Scaled from './Scaled.jsx'

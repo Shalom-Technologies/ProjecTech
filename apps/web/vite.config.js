@@ -19,7 +19,23 @@ const compareFiles = () => ({
   },
 })
 
+// The two fonts the headline needs are named in the page itself, so the browser starts fetching them straight away
+// instead of waiting until it has drawn the first words.
+const preloadFonts = () => ({
+  name: 'preload-fonts',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, ctx) {
+      if (!ctx.bundle) return html
+      const tags = Object.keys(ctx.bundle)
+        .filter((f) => /(familjen-grotesk|wix-madefor-text)-latin-wght-normal-[\w-]+\.woff2$/.test(f))
+        .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '', href: `/${f}` }, injectTo: 'head' }))
+      return { html, tags }
+    },
+  },
+})
+
 export default defineConfig({
-  plugins: [react(), compareFiles()],
+  plugins: [react(), compareFiles(), preloadFonts()],
   server: { proxy: { '/api': 'http://localhost:8787' } },
 })

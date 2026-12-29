@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PLANS } from '@sitebuilder/schema'
+import { PLANS } from '@sitebuilder/schema/plans'
 import PublicLayout from '../components/PublicLayout.jsx'
 import useTitle from '../components/useTitle.js'
 import { Address } from './landing/parts.jsx'

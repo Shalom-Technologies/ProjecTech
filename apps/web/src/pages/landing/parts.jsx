@@ -1,9 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Check } from 'lucide-react'
-import { SiteView } from '@sitebuilder/renderer'
-import '@sitebuilder/renderer/site.css'
-import { createSiteFromTemplate, PLANS, PLAN_ORDER } from '@sitebuilder/schema'
+import { PLANS, PLAN_ORDER } from '@sitebuilder/schema/plans'
 import { useAuth } from '../../auth.jsx'
 import { CONTENT, SUPPORT_EMAIL, TRADES, slugOf, saveStart, saveTemplate } from './content.js'
 
@@ -19,28 +17,31 @@ export const useMedia = (query) => {
 }
 
 // A real, working site drawn inside a frame that shows only its web address.
-export function SiteFrame({ template, name, address, className = '', children }) {
-  const site = useMemo(() => createSiteFromTemplate(template, name || 'Your business'), [template, name])
-  // The site is drawn 1000px wide and shrunk to whatever width the frame has.
-  const view = useRef(null)
-  const [scale, setScale] = useState(0.4)
+// The site itself (renderer, templates, fonts) loads after the first screen has been drawn, so the headline is not kept waiting.
+const Frame = lazy(() => import('./SiteFrame.jsx'))
+const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 1500 }) : window.setTimeout(fn, 300))
+let framesReady = false // once one site has been drawn, the next ones (switching trade, play again) appear at once
+export function SiteFrame(props) {
+  const box = useRef(null)
+  const [go, setGo] = useState(framesReady)
   useEffect(() => {
-    const el = view.current
-    if (!el) return undefined
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / 1000))
-    ro.observe(el)
-    setScale(el.clientWidth / 1000)
-    return () => ro.disconnect()
+    if (framesReady) return undefined
+    let io
+    const h = idle(() => {
+      if (!('IntersectionObserver' in window)) { framesReady = true; setGo(true); return }
+      io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { framesReady = true; setGo(true); io.disconnect() } }, { rootMargin: '600px' })
+      if (box.current) io.observe(box.current)
+    })
+    return () => { io?.disconnect(); if (window.cancelIdleCallback) window.cancelIdleCallback(h); else window.clearTimeout(h) }
   }, [])
-  return (
-    <div className={`pt-frame ${className}`}>
-      <div className="pt-frame-bar" aria-hidden="true">{address}</div>
-      <div className="pt-frame-view" ref={view} aria-hidden="true" inert>
-        <div className="pt-scale" style={{ transform: `scale(${scale})` }}><SiteView site={site} pageId={site.pages[0].id} /></div>
-      </div>
-      {children}
+  // Until then an invisible box of the same size holds the place, so nothing moves when the site arrives.
+  const holder = (
+    <div ref={box} className="pt-frame pt-frame-wait" aria-hidden="true">
+      <div className="pt-frame-bar">{props.address}</div>
+      <div className="pt-frame-view" />
     </div>
   )
+  return go ? <Suspense fallback={holder}><Frame {...props} /></Suspense> : holder
 }
 
 // "I run a ___ called ___ in ___" gives the AI what it needs and is easier to answer than an empty box.
@@ -82,23 +83,28 @@ export function Trades() {
     setI(n)
     document.getElementById(`trade-${TRADES[n].id}`)?.focus()
   }
+  // Wide screens: a list of tabs with the example beside it. Phones: each trade opens its example in place.
   const view = (
-    <div role="tabpanel" aria-labelledby={`trade-${t.id}`}>
+    <div role={phone ? undefined : 'tabpanel'} aria-labelledby={phone ? undefined : `trade-${t.id}`}>
       <SiteFrame key={t.id} template={t.id} name={t.sample} address={`${t.sample}.projectech.dev`} className="pt-wipe" />
       <p className="pt-trade-cap pt-cap">An example built from our {t.list.split(' and ')[0].toLowerCase()} template. Every word, picture and colour can be changed.</p>
       <Link to="/signup" onClick={() => saveTemplate(t.id)}>Start with this one</Link>
     </div>
   )
+  const listProps = phone ? { 'aria-label': 'Line of work' } : { role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': 'Line of work' }
+  const buttonProps = (x, k) => (phone
+    ? { 'aria-expanded': k === i }
+    : { role: 'tab', 'aria-selected': k === i, tabIndex: k === i ? 0 : -1, onKeyDown: key })
   return (
     <div className="pt-trades">
-      <ul className="pt-trade-list" role="tablist" aria-orientation="vertical" aria-label="Line of work">
+      <div className="pt-trade-list" {...listProps}>
         {TRADES.map((x, k) => (
-          <li key={x.id}>
-            <button type="button" role="tab" id={`trade-${x.id}`} aria-selected={k === i} tabIndex={k === i ? 0 : -1} onClick={() => setI(k)} onKeyDown={key}>{x.list}</button>
+          <div key={x.id} className="pt-trade-item" role={phone ? undefined : 'presentation'}>
+            <button type="button" id={`trade-${x.id}`} onClick={() => setI(k)} {...buttonProps(x, k)}>{x.list}</button>
             {phone && k === i && <div className="pt-trade-inline">{view}</div>}
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
       {!phone && <div className="pt-trade-view">{view}</div>}
     </div>
   )

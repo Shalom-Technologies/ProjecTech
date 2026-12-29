@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { SiteView } from '@sitebuilder/renderer'
+import '../fonts-sites.js'
+import '../fonts-app.js'
 import '@sitebuilder/renderer/site.css'
 import '../styles/compare.css'
 

@@ -4,7 +4,8 @@
   "type": "module",
   "main": "src/index.js",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./plans": "./src/plans.js"
   },
   "dependencies": {
     "zod": "^4.6.7"
