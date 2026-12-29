@@ -1,13 +1,17 @@
-// Facts that only the owner can supply. A section that needs one of these stays hidden until it is filled in,
+// Facts the owner supplies. A section that needs one stays hidden until it is filled in,
 // so the public site never shows a placeholder or an invented person.
 export const CONTENT = {
-  phone: null,       // e.g. '0712 345 678'
-  whatsapp: null,    // e.g. 'https://wa.me/254712345678'
-  hours: null,       // e.g. 'Monday to Saturday, 8am to 6pm'
+  hours: 'We answer email 24/7',
   loadTime: null,    // e.g. { seconds: '1.8', date: '12 January 2027' }, measured on a real phone over 4G
-  story: null,       // e.g. { name, trade, town, live, address, quote, image, alt }
-  supportPhoto: null, // e.g. { src, alt, caption }
-  heroPhoto: null,   // e.g. { src, alt, caption }: a real shopfront, signboard readable
+  // Not a ProjecTech customer's shop. A photo from Pixabay (free to use), credited because that is fair, not because it is required.
+  heroPhoto: {
+    src: '/photos/hero-market-mombasa-1000.jpg',
+    srcSet: '/photos/hero-market-mombasa-560.jpg 560w, /photos/hero-market-mombasa-1000.jpg 1000w',
+    width: 1000, height: 666,
+    alt: 'Mangoes, limes, coconuts and cassava piled on a market stall in Mombasa',
+    caption: 'A fruit stall at a market in Mombasa.',
+    credit: { name: 'RoDobby', url: 'https://pixabay.com/photos/market-mombasa-fruit-vegetables-280134/' },
+  },
   examples: null     // real customer sites, with their permission: [{ name, trade, town, address, image, alt }]
 }
 export const SUPPORT_EMAIL = 'support@projectech.dev'

@@ -491,3 +491,17 @@ describe('stock phrase check', () => {
     expect(site.pages[0].sections[0].blocks[2].props.title).toBe('Seamless delivery')
   })
 })
+
+describe('sample sites', () => {
+  it('builds every sample into a valid single-page site that sticks to the allowed fonts', async () => {
+    const { SHOWCASE_IDS, createShowcaseSite } = await import('../src/showcase.js')
+    expect(SHOWCASE_IDS.length).toBeGreaterThanOrEqual(5)
+    for (const id of SHOWCASE_IDS) {
+      const site = createShowcaseSite(id)
+      const r = siteSchema.safeParse(site)
+      expect(r.success, `${id}: ${JSON.stringify(r.error?.issues?.slice(0, 3))}`).toBe(true)
+      expect(site.pages).toHaveLength(1)
+      expect(JSON.stringify(site)).not.toMatch(/tel:|wa\.me|254\d{9}/)
+    }
+  })
+})

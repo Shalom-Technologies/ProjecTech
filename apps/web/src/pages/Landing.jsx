@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PublicLayout from '../components/PublicLayout.jsx'
 import { CONTENT, SUPPORT_EMAIL, TRADES, slugOf } from './landing/content.js'
-import { SiteFrame, Sentence, Trades, Steps, Address, Hosting, PriceTable, Faq, Story } from './landing/parts.jsx'
+import { SiteFrame, Sentence, Trades, Steps, Address, Hosting, PriceTable, Faq } from './landing/parts.jsx'
 
 export default function Landing() {
   const [v, setV] = useState({ trade: 'salon', name: '', town: '' })
@@ -22,10 +22,13 @@ export default function Landing() {
               </Sentence>
             </div>
             <div className="pt-hero-art">
-              {CONTENT.heroPhoto
-                ? <figure className="pt-photo" style={{ padding: 0 }}><img src={CONTENT.heroPhoto.src} alt={CONTENT.heroPhoto.alt} style={{ width: '100%', display: 'block' }} /><figcaption className="pt-cap" style={{ padding: '8px 0' }}>{CONTENT.heroPhoto.caption}</figcaption></figure>
-                : <figure className="pt-photo"><figcaption>A real shopfront, signboard readable, goes here.</figcaption></figure>}
-              <SiteFrame key={play} template={trade.id} name={v.name || undefined} address={`${slug}.projectech.dev`} className="pt-open" />
+              {CONTENT.heroPhoto && (
+                <figure className="pt-photo">
+                  <img src={CONTENT.heroPhoto.src} srcSet={CONTENT.heroPhoto.srcSet} sizes="(max-width: 767px) 100vw, 50vw" width={CONTENT.heroPhoto.width} height={CONTENT.heroPhoto.height} alt={CONTENT.heroPhoto.alt} decoding="async" fetchPriority="high" />
+                  <figcaption className="pt-cap">{CONTENT.heroPhoto.caption} Photo by <a href={CONTENT.heroPhoto.credit.url}>{CONTENT.heroPhoto.credit.name}</a> on Pixabay.</figcaption>
+                </figure>
+              )}
+              <SiteFrame key={play} sample={false} template={trade.id} name={v.name || undefined} address={`${slug}.projectech.dev`} className="pt-open" />
               <button type="button" className="pt-replay" style={{ position: 'absolute', right: 24, bottom: -32 }} onClick={() => setPlay(play + 1)}>Play again</button>
             </div>
           </div>
@@ -82,8 +85,6 @@ export default function Landing() {
           </div>
         </section>
 
-        <Story />
-
         <section className="pt-surface pt-s96" id="prices" aria-labelledby="h-prices">
           <div className="pt-wrap">
             <h2 className="pt-h2" id="h-prices">Prices</h2>
@@ -94,12 +95,10 @@ export default function Landing() {
 
         <section className="pt-s96" id="help" aria-labelledby="h-help">
           <div className="pt-wrap pt-grid">
-            {CONTENT.supportPhoto && <figure style={{ gridColumn: '1 / span 6', margin: 0 }}><img src={CONTENT.supportPhoto.src} alt={CONTENT.supportPhoto.alt} style={{ width: '100%', display: 'block' }} loading="lazy" /><figcaption className="pt-cap" style={{ marginTop: 8 }}>{CONTENT.supportPhoto.caption}</figcaption></figure>}
-            <div style={{ gridColumn: CONTENT.supportPhoto ? '8 / -1' : '1 / span 7' }}>
+            <div style={{ gridColumn: '1 / span 7' }}>
               <h2 className="pt-h2" id="h-help">People who help</h2>
-              {CONTENT.phone && <p className="pt-big-phone"><a href={`tel:${CONTENT.phone.replace(/\s/g, '')}`}>{CONTENT.phone}</a></p>}
-              {CONTENT.whatsapp && <p><a href={CONTENT.whatsapp}>Message us on WhatsApp</a></p>}
-              <p>Write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and a person reads it. {CONTENT.hours ? `${CONTENT.hours}.` : ''}</p>
+              <p className="pt-big-phone"><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
+              <p>Write to us and a person reads it. {CONTENT.hours}.</p>
               <p>We write in English and Swahili. <Link to="/help">Read the help pages</Link>.</p>
             </div>
           </div>

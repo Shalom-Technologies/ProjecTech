@@ -11,6 +11,7 @@ export * from './rhythm.js'
 export * from './cliches.js'
 export * from './patterns.js'
 export * from './templates.js'
+export * from './showcase.js'
 export * from './ai.js'
 export * from './plans.js'
 

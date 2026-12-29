@@ -46,8 +46,6 @@ export default function PublicLayout({ children }) {
           <Link to={user ? '/dashboard' : '/login'}>{user ? 'My sites' : 'Log in'}</Link>
           <Link to={build} className="btn btn-primary" style={{ marginTop: 16 }}>Build my site</Link>
           <div className="pt-panel-foot">
-            {CONTENT.phone && <p><a href={`tel:${CONTENT.phone.replace(/\s/g, '')}`}>{CONTENT.phone}</a></p>}
-            {CONTENT.whatsapp && <p><a href={CONTENT.whatsapp}>WhatsApp us</a></p>}
             <p><a href={`mailto:${SUPPORT_EMAIL}`} style={{ fontSize: 17, fontFamily: 'inherit', fontWeight: 400, lineHeight: '26px' }}>{SUPPORT_EMAIL}</a></p>
           </div>
         </div>
@@ -61,7 +59,6 @@ export default function PublicLayout({ children }) {
             <div><h4>Rules</h4><ul><li><Link to="/terms">Terms</Link></li><li><Link to="/privacy">Privacy</Link></li><li><Link to="/acceptable-use">Acceptable use</Link></li></ul></div>
             <div><h4>Contact</h4><ul>
               <li><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></li>
-              {CONTENT.phone && <li><a href={`tel:${CONTENT.phone.replace(/\s/g, '')}`}>{CONTENT.phone}</a></li>}
               {CONTENT.hours && <li>{CONTENT.hours}</li>}
             </ul></div>
           </div>
