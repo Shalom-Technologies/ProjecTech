@@ -9,6 +9,7 @@ import { useAuth } from '../auth.jsx'
 import Logo from '../components/Logo.jsx'
 import PlansLink from '../components/PlansLink.jsx'
 import AiWizard from '../components/AiWizard.jsx'
+import { takeStart } from './landing/content.js'
 import '../styles/dashboard.css'
 
 // Its own screen for starting a new site: pick how to start, then (for the AI) answer a few questions and choose a look.
@@ -26,6 +27,14 @@ export default function NewSite() {
   const [usage, setUsage] = useState(null)
 
   useEffect(() => { api('/ai/usage').then(setAi).catch(() => {}) }, [])
+  // Whatever was typed or chosen on the home page carries over.
+  useEffect(() => {
+    const s = takeStart()
+    if (!s) return
+    if (s.name) setName(s.name)
+    if (s.prompt) setPrompt(s.prompt)
+    if (s.template && (s.template === 'blank' || templates[s.template])) setTemplateId(s.template)
+  }, [])
   useEffect(() => { api('/sites').then((d) => setUsage(d.usage)).catch(() => {}) }, [])
   // The AI choice is not offered when AI is switched off, so fall back to a blank site.
   useEffect(() => { if (ai && !ai.configured) setTemplateId((t) => (t === 'ai' ? 'blank' : t)) }, [ai])

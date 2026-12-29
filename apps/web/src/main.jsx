@@ -11,6 +11,8 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource/poppins/400.css'
 import '@fontsource/poppins/600.css'
 import '@fontsource/poppins/700.css'
+import '@fontsource-variable/familjen-grotesk'
+import '@fontsource-variable/wix-madefor-text'
 import './styles/global.css'
 import App from './App.jsx'
 

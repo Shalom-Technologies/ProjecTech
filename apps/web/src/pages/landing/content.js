@@ -1,0 +1,40 @@
+// Facts that only the owner can supply. A section that needs one of these stays hidden until it is filled in,
+// so the public site never shows a placeholder or an invented person.
+export const CONTENT = {
+  phone: null,       // e.g. '0712 345 678'
+  whatsapp: null,    // e.g. 'https://wa.me/254712345678'
+  hours: null,       // e.g. 'Monday to Saturday, 8am to 6pm'
+  loadTime: null,    // e.g. { seconds: '1.8', date: '12 January 2027' }, measured on a real phone over 4G
+  story: null,       // e.g. { name, trade, town, live, address, quote, image, alt }
+  supportPhoto: null, // e.g. { src, alt, caption }
+  heroPhoto: null    // e.g. { src, alt, caption }: a real shopfront, signboard readable
+}
+export const SUPPORT_EMAIL = 'support@projectech.dev'
+
+// Trades shown on the home page. Each one is a real template, so the example site is a real working site.
+export const TRADES = [
+  { id: 'salon', list: 'Salon and barber', kind: 'salon or barbershop', sample: 'wanjikuhair' },
+  { id: 'cafe', list: 'Restaurant and café', kind: 'restaurant or café', sample: 'kahawacorner' },
+  { id: 'shop', list: 'Shop and mini-mart', kind: 'shop', sample: 'mamamboga' },
+  { id: 'services', list: 'Garage and repairs', kind: 'garage or repair business', sample: 'fundiworks' },
+  { id: 'portfolio', list: 'Photographer, tailor and artist', kind: 'studio', sample: 'zawadistudio' },
+]
+
+export const slugOf = (name) => (name || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '').slice(0, 30)
+
+// Carried from the home page through sign up to the new-site screen, so nothing typed is lost.
+export function saveStart({ trade, name, town }) {
+  const t = TRADES.find((x) => x.id === trade) || TRADES[0]
+  const prompt = name.trim() ? `A ${t.kind} called ${name.trim()}${town.trim() ? ` in ${town.trim()}` : ''}, Kenya.` : ''
+  try { sessionStorage.setItem('pt:start', JSON.stringify({ name: name.trim(), prompt, template: '' })) } catch { /* private mode: nothing to carry */ }
+}
+export function saveTemplate(template) {
+  try { sessionStorage.setItem('pt:start', JSON.stringify({ name: '', prompt: '', template })) } catch { /* ignore */ }
+}
+export function takeStart() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem('pt:start') || 'null')
+    sessionStorage.removeItem('pt:start')
+    return v
+  } catch { return null }
+}

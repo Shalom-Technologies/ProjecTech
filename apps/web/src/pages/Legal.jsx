@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import Logo from '../components/Logo.jsx'
-import '../styles/legal.css'
+import PublicLayout from '../components/PublicLayout.jsx'
 
 const OPERATOR = 'Hannah Muthoni Hailu'
 const PLACE = 'Nairobi, Kenya'
@@ -12,22 +11,14 @@ const Mail = () => <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
 
 function Doc({ title, children }) {
   return (
-    <div className="lg">
-      <header className="lg-bar">
-        <Logo />
-        <Link to="/" className="back"><ArrowLeft size={16} /> Back to ProjecTech</Link>
-      </header>
-      <main className="lg-main">
+    <PublicLayout>
+      <main className="pt-doc">
+        <Link to="/" className="pt-back"><ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" /> Back to ProjecTech</Link>
         <h1>{title}</h1>
-        <p className="lg-updated">Last updated {UPDATED}</p>
+        <p className="muted" style={{ marginBottom: 24 }}>Last updated {UPDATED}</p>
         {children}
       </main>
-      <footer className="lg-foot">
-        <Link to="/terms">Terms</Link>
-        <Link to="/privacy">Privacy</Link>
-        <Link to="/acceptable-use">Acceptable use</Link>
-      </footer>
-    </div>
+    </PublicLayout>
   )
 }
 

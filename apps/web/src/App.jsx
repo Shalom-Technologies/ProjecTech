@@ -15,6 +15,7 @@ import NewSite from './pages/NewSite.jsx'
 import SiteDetails from './pages/SiteDetails.jsx'
 import Editor from './editor/Editor.jsx'
 import Landing from './pages/Landing.jsx'
+import Prices from './pages/Prices.jsx'
 import DevCompare from './pages/DevCompare.jsx'
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/prices" element={<Prices />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/acceptable-use" element={<AcceptableUse />} />

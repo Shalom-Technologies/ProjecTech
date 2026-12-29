@@ -1,131 +1,124 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LayoutTemplate, MousePointerClick, Globe, MessageCircle, Mail, BarChart3, ArrowRight, Check } from 'lucide-react'
-import { PLANS, PLAN_ORDER, planFeatures } from '@sitebuilder/schema'
-import Logo from '../components/Logo.jsx'
-import { useAuth } from '../auth.jsx'
-import '../styles/landing.css'
-
-function Doodle({ className }) {
-  // Hand-drawn style curved arrow.
-  return (
-    <svg className={className} viewBox="0 0 120 80" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 10 C 40 6, 80 20, 96 58" /><path d="M80 52 L97 60 L104 42" />
-    </svg>
-  )
-}
-
-function Browser() {
-  return (
-    <div className="lp-browser" aria-hidden="true">
-      <div className="lp-chrome"><i /><i /><i /><span>kahawa.projectech.dev</span></div>
-      <div className="lp-site-nav"><b>Kahawa Corner</b><span>Menu · About · Visit</span></div>
-      <div className="lp-site-hero">
-        <h3>Fresh Kenyan coffee, roasted daily</h3>
-        <p>Nairobi's friendliest corner café.</p>
-        <span>Order on WhatsApp</span>
-      </div>
-      <div className="lp-site-grid"><div /><div /><div /></div>
-    </div>
-  )
-}
-
-const tiles = [
-  [LayoutTemplate, '#2563eb', 'Ready-made sections', 'Heroes, galleries, menus, pricing and contact blocks that already look good.'],
-  [MousePointerClick, '#f59e0b', 'Drag and drop', 'Move things around, change text right on the page, undo anything.'],
-  [Globe, '#16a34a', 'Your own domain', 'Start on a free address. Connect your .co.ke or .com when you are ready.'],
-  [MessageCircle, '#0ea5e9', 'WhatsApp button', 'Let customers message you in one tap. Free on every plan.'],
-  [Mail, '#e11d48', 'Contact form', 'Enquiries land in your inbox and in your dashboard.'],
-  [BarChart3, '#7c3aed', 'Visitor stats', 'See how many people look at your site and where they come from.'],
-]
-
-// Shown from the shared plan definitions, so the numbers here always match what the app enforces.
-const plans = PLAN_ORDER.map((key) => [PLANS[key].name, PLANS[key].priceKes === 0 ? 'KES 0' : `KES ${PLANS[key].priceKes.toLocaleString()}`, PLANS[key].priceKes === 0 ? 'forever' : 'per month', planFeatures(key), key === 'starter'])
+import PublicLayout from '../components/PublicLayout.jsx'
+import { CONTENT, SUPPORT_EMAIL, TRADES, slugOf } from './landing/content.js'
+import { SiteFrame, Sentence, Trades, Steps, Address, Hosting, PriceTable, Faq, Story } from './landing/parts.jsx'
 
 export default function Landing() {
-  const { user } = useAuth()
+  const [v, setV] = useState({ trade: 'salon', name: '', town: '' })
+  const [play, setPlay] = useState(0)
+  const trade = TRADES.find((t) => t.id === v.trade) || TRADES[0]
+  const slug = slugOf(v.name) || 'yourshop'
   return (
-    <div className="lp">
-      <header className="lp-nav">
-        <Logo />
-        <nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a></nav>
-        <div className="lp-nav-r">
-          {user ? (
-            <Link to="/dashboard" className="btn btn-primary">Go to dashboard</Link>
-          ) : (
-            <><Link to="/login">Sign in</Link><Link to="/signup" className="btn btn-primary">Try it free</Link></>
-          )}
-        </div>
-      </header>
-
-      <div className="lp-hero-wrap">
-        <section className="lp-hero">
-          <div>
-            <h1>Your business deserves a website. <em>Let's get it online.</em></h1>
-            <p>Tell us what you do. We write the first draft, you drag things around until it looks right. Pay nothing until you want your own domain.</p>
-            <div className="lp-cta">
-              <Link to="/signup" className="btn btn-primary btn-lg">Start now. It's free</Link>
-              <a href="#how" className="btn btn-lg">See how it works</a>
+    <PublicLayout>
+      <main>
+        <section className="pt-hero" aria-labelledby="h-hero">
+          <div className="pt-wrap pt-grid">
+            <div className="pt-hero-text">
+              <h1 id="h-hero">Your shop has<br />a sign. Now give<br />it a website.</h1>
+              <Sentence value={v} onChange={setV} idp="hero">
+                <button className="btn btn-primary" id="hero-cta">Build my site</button>
+                <p className="pt-small">Free to start. No card needed.</p>
+              </Sentence>
             </div>
-            <small>No card needed. Pay with M-Pesa when you upgrade.</small>
-          </div>
-          <div className="lp-hero-art">
-            <div className="lp-yellow" />
-            <span className="lp-note">built in two minutes!</span>
-            <Doodle className="lp-doodle" />
-            <Browser />
+            <div className="pt-hero-art">
+              {CONTENT.heroPhoto
+                ? <figure className="pt-photo" style={{ padding: 0 }}><img src={CONTENT.heroPhoto.src} alt={CONTENT.heroPhoto.alt} style={{ width: '100%', display: 'block' }} /><figcaption className="pt-cap" style={{ padding: '8px 0' }}>{CONTENT.heroPhoto.caption}</figcaption></figure>
+                : <figure className="pt-photo"><figcaption>A real shopfront, signboard readable, goes here.</figcaption></figure>}
+              <SiteFrame key={play} template={trade.id} name={v.name || undefined} address={`${slug}.projectech.dev`} className="pt-open" />
+              <button type="button" className="pt-replay" style={{ position: 'absolute', right: 24, bottom: -32 }} onClick={() => setPlay(play + 1)}>Play again</button>
+            </div>
           </div>
         </section>
-      </div>
 
-      <section className="lp-section" id="features">
-        <h2>Everything a small business needs, in one place</h2>
-        <p className="lp-lead">Simple, fast, and priced for real businesses.</p>
-        <div className="lp-tiles">
-          {tiles.map(([Icon, color, title, text]) => (
-            <div className="lp-tile" key={title}>
-              <span className="lp-ico" style={{ background: color }}><Icon size={22} color="#fff" /></span>
-              <h3>{title}</h3><p>{text}</p>
+        <section className="pt-surface pt-s96" id="trades" aria-labelledby="h-trades">
+          <div className="pt-wrap">
+            <h2 className="pt-h2" id="h-trades">Pick your line of work</h2>
+            <Trades />
+          </div>
+        </section>
+
+        <section className="pt-s128" id="how" aria-labelledby="h-how">
+          <div className="pt-wrap pt-grid">
+            <div style={{ gridColumn: '1 / span 5' }}><h2 className="pt-h2" id="h-how">How your site gets made</h2><p className="pt-lead">Four steps. You can stop after any of them and your answers are kept.</p></div>
+            <div style={{ gridColumn: '6 / -1' }}><Steps /><p style={{ marginTop: 24 }}>Prefer to start from a template? <Link to="/signup">Choose one when you sign up.</Link></p></div>
+          </div>
+        </section>
+
+        <section className="pt-surface pt-s96" aria-labelledby="h-msg">
+          <div className="pt-wrap pt-grid">
+            <div style={{ gridColumn: '1 / span 5' }}>
+              <h2 className="pt-h2" id="h-msg">Get messages the way customers already send them</h2>
+              <p>Put a WhatsApp button on your site, so a customer is one tap from your chat. Add a contact form and every message arrives in your dashboard, and in your email.</p>
+              <p>Taking orders and M-Pesa payments on the site itself is not built yet. For now you can write your Till or Paybill number on the page as plain text, so customers know where to pay.</p>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="lp-section alt" id="how">
-        <h2>Three steps. That's it.</h2>
-        <div className="lp-steps">
-          {[['1', 'Describe your business', 'A few words is enough. "A barbershop in Westlands with bookings."'], ['2', 'Make it yours', 'Change words, photos and colours by dragging and typing.'], ['3', 'Go live', 'Publish in one click. Add your own domain whenever you like.']].map(([n, t, d]) => (
-            <div key={n} className="lp-step"><b>{n}</b><h3>{t}</h3><p>{d}</p></div>
-          ))}
-        </div>
-      </section>
-
-      <section className="lp-section" id="pricing">
-        <h2>Simple pricing</h2>
-        <p className="lp-lead">Start free. Upgrade only when you need your own domain or more pages.</p>
-        <div className="lp-plans">
-          {plans.map(([name, price, per, items, hot]) => (
-            <div className={`lp-plan ${hot ? 'hot' : ''}`} key={name}>
-              {hot && <span className="lp-badge">Most popular</span>}
-              <h3>{name}</h3>
-              <div className="lp-price">{price}<small> {per}</small></div>
-              <Link to="/signup" className={`btn ${hot ? 'btn-primary' : ''}`}>{name === 'Free' ? 'Start free' : `Get ${name}`}</Link>
-              <ul>{items.map((i) => <li key={i}><Check size={15} /> {i}</li>)}</ul>
+            <div style={{ gridColumn: '7 / span 5' }}>
+              <div className="pt-phone" role="img" aria-label="Example of the messages page on a phone">
+                <p className="pt-cap" style={{ margin: '0 0 8px' }}>Messages: an example</p>
+                <div className="row"><b>Njeri</b><br />Do you open on Sundays?</div>
+                <div className="row"><b>Otieno</b><br />How much for a full service on a Probox?</div>
+                <div className="row"><b>Achieng</b><br />Can you deliver to Kisumu town?</div>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <section className="lp-final">
-        <h2>Ready when you are.</h2>
-        <Link to="/signup" className="btn btn-primary btn-lg">Create your free website</Link>
-      </section>
+        <section className="pt-s96 pt-domain" id="address" aria-labelledby="h-addr" style={{ background: 'var(--pt-surface)' }}>
+          <div className="pt-wrap">
+            <h2 className="pt-h2" id="h-addr">Your web address</h2>
+            <Address name={v.name} />
+          </div>
+        </section>
 
-      <footer className="lp-footer">
-        <div><Logo /><p>Websites for businesses everywhere in Kenya.</p></div>
-        <div><b>Product</b><span>Features</span><span>How it works</span><span>Pricing</span></div>
-        <div><b>Account</b><Link to="/login">Sign in</Link><Link to="/signup">Create account</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/acceptable-use">Acceptable use</Link></div>
-        <div><b>Start today</b><Link to="/signup" className="btn btn-primary">Try it free <ArrowRight size={14} /></Link></div>
-      </footer>
-    </div>
+        <section className="pt-s64" aria-labelledby="h-host">
+          <div className="pt-wrap pt-grid">
+            <div style={{ gridColumn: '1 / span 4' }}>
+              <h2 className="pt-h2" id="h-host">What you get with hosting</h2>
+              {CONTENT.loadTime && <p><b className="pt-key" style={{ font: '700 56px/60px var(--pt-head)', display: 'block', color: 'var(--pt-accent)' }}>{CONTENT.loadTime.seconds} seconds</b>to load on a 4G phone. Tested {CONTENT.loadTime.date}.</p>}
+            </div>
+            <div style={{ gridColumn: '6 / -1' }}><Hosting /></div>
+          </div>
+        </section>
+
+        <Story />
+
+        <section className="pt-surface pt-s96" id="prices" aria-labelledby="h-prices">
+          <div className="pt-wrap">
+            <h2 className="pt-h2" id="h-prices">Prices</h2>
+            <PriceTable surface />
+            <p style={{ marginTop: 24 }}>You pay for 30 days at a time with M-Pesa or a card. Plans do not renew by themselves. Prices are in Kenya shillings.</p>
+          </div>
+        </section>
+
+        <section className="pt-s96" id="help" aria-labelledby="h-help">
+          <div className="pt-wrap pt-grid">
+            {CONTENT.supportPhoto && <figure style={{ gridColumn: '1 / span 6', margin: 0 }}><img src={CONTENT.supportPhoto.src} alt={CONTENT.supportPhoto.alt} style={{ width: '100%', display: 'block' }} loading="lazy" /><figcaption className="pt-cap" style={{ marginTop: 8 }}>{CONTENT.supportPhoto.caption}</figcaption></figure>}
+            <div style={{ gridColumn: CONTENT.supportPhoto ? '8 / -1' : '1 / span 7' }}>
+              <h2 className="pt-h2" id="h-help">People who help</h2>
+              {CONTENT.phone && <p className="pt-big-phone"><a href={`tel:${CONTENT.phone.replace(/\s/g, '')}`}>{CONTENT.phone}</a></p>}
+              {CONTENT.whatsapp && <p><a href={CONTENT.whatsapp}>Message us on WhatsApp</a></p>}
+              <p>Write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and a person reads it. {CONTENT.hours ? `${CONTENT.hours}.` : ''}</p>
+              <p>We write in English and Swahili.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="pt-surface pt-s96" aria-labelledby="h-faq">
+          <div className="pt-wrap pt-grid">
+            <h2 className="pt-h2" id="h-faq" style={{ gridColumn: '1 / span 4' }}>Questions</h2>
+            <div style={{ gridColumn: '6 / -1' }}><Faq /></div>
+          </div>
+        </section>
+
+        <section className="pt-s128" aria-labelledby="h-close">
+          <div className="pt-wrap">
+            <h2 className="pt-h2" id="h-close">Ready when you are</h2>
+            <Sentence value={v} onChange={setV} idp="close">
+              <button className="btn btn-primary">Build my site</button>
+            </Sentence>
+          </div>
+        </section>
+      </main>
+    </PublicLayout>
   )
 }
