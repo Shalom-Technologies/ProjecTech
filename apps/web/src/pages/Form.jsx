@@ -1,27 +1,16 @@
 import { useState } from 'react'
-import Logo from '../components/Logo.jsx'
-import '../styles/auth.css'
+import { TriangleAlert } from 'lucide-react'
+import PublicLayout from '../components/PublicLayout.jsx'
 
-// Shared layout for the auth pages: navy panel on the left, form on the right.
+// Shared layout for the sign-in pages: the public header and footer, with a narrow form column.
 export function Card({ title, children }) {
   return (
-    <div className="auth">
-      <aside className="auth-side">
-        <Logo />
-        <div>
-          <h2>Your business, online.</h2>
-          <p>Describe what you do, tweak it with drag and drop, and publish. It takes minutes.</p>
-        </div>
-        <small>&copy; ProjecTech</small>
-      </aside>
-      <main className="auth-main">
-        <div className="auth-card">
-          <div className="auth-logo-mobile"><Logo /></div>
-          <h1>{title}</h1>
-          {children}
-        </div>
+    <PublicLayout>
+      <main className="pt-narrow">
+        <h1>{title}</h1>
+        {children}
       </main>
-    </div>
+    </PublicLayout>
   )
 }
 
@@ -42,4 +31,4 @@ export function useSubmit(action) {
   return { error, busy, submit }
 }
 
-export const Error = ({ text }) => (text ? <p role="alert" className="alert alert-error">{text}</p> : null)
+export const Error = ({ text }) => (text ? <p role="alert" className="alert alert-error"><TriangleAlert size={20} strokeWidth={1.75} aria-hidden="true" />{text}</p> : null)
